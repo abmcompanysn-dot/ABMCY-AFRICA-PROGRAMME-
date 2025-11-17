@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion / Inscription</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: #1e1e1e;
+            padding: 2.5rem;
+            border-radius: 8px;
+            border: 1px solid #333;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #00aaff;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #b0b0b0;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #2d2d30;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background-color: #007acc;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #005a9e;
+        }
+        .toggle-form {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #b0b0b0;
+        }
+        .toggle-form a {
+            color: #00aaff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+        #register-form {
+            display: none;
+        }
+        .error-message {
+            color: #f44747;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Formulaire de Connexion -->
+        <form id="login-form">
+            <h1>Connexion</h1>
+            <div class="form-group">
+                <label for="login-username">Nom d'utilisateur</label>
+                <input type="text" id="login-username" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                <input type="password" id="login-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Se connecter</button>
+            <p class="error-message" id="login-error"></p>
+            <div class="toggle-form">
+                Pas de compte ? <a onclick="toggleForms()">Inscrivez-vous gratuitement</a>
+            </div>
+        </form>
+
+        <!-- Formulaire d'Inscription -->
+        <form id="register-form">
+            <h1>Inscription</h1>
+            <div class="form-group">
+                <label for="register-username">Nom d'utilisateur</label>
+                <input type="text" id="register-username" required>
+            </div>
+            <div class="form-group">
+                <label for="register-password">Mot de passe</label>
+                <input type="password" id="register-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+            <p class="error-message" id="register-error"></p>
+            <div class="toggle-form">
+                Déjà un compte ? <a onclick="toggleForms()">Connectez-vous</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginError = document.getElementById('login-error');
+        const registerError = document.getElementById('register-error');
+
+        function toggleForms() {
+            loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
+            registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
+            loginError.style.display = 'none';
+            registerError.style.display = 'none';
+        }
+
+        // Logique d'inscription
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            registerError.style.display = 'none';
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ action: 'register', username, password })
+                });
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert('Inscription réussie ! Vous pouvez maintenant vous connecter.');
+                    toggleForms();
+                } else {
+                    registerError.textContent = result.message || 'Une erreur est survenue.';
+                    registerError.style.display = 'block';
+                }
+            } catch (error) {
+                registerError.textContent = 'Erreur de communication avec le serveur.';
+                registerError.style.display = 'block';
+            }
+        });
+
+        // Logique de connexion
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.style.display = 'none';
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ action: 'login', username, password })
+                });
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    localStorage.setItem('currentUser', username);
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const redirectTo = urlParams.get('course') || 'index.html';
+                    window.location.href = redirectTo;
+                } else {
+                    loginError.textContent = result.message || 'Nom d\'utilisateur ou mot de passe incorrect.';
+                    loginError.style.display = 'block';
+                }
+            } catch (error) {
+                loginError.textContent = 'Erreur de communication avec le serveur.';
+                loginError.style.display = 'block';
+            }
+        });
+    </script>
+    <script src="config.js"></script>
+</body>
+</html>

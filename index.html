@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil - Cours de Programmation</title>
+    <style> 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0; 
+            display: block; /* Allow scrolling */
+            margin: 0;
+            padding: 0; /* Remove body padding */
+            text-align: center;
+        }
+        .page-header {
+            padding: 4rem 2rem 2rem 2rem;
+            background: linear-gradient(180deg, #1f1f1f 0%, #121212 100%);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto; /* Center the container */
+            padding: 0 2rem;
+        }
+        h1 {
+            font-size: 3rem;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+        .page-header p {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 3rem;
+        }
+        .courses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .course-card {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 250px;
+            min-height: 150px;
+            text-decoration: none;
+            color: #e0e0e0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 122, 204, 0.2);
+            border-color: #007acc;
+        }
+        .course-card h2 {
+            margin-top: 0;
+            color: #00aaff;
+        }
+        .projects-container {
+            max-width: 800px;
+            padding: 4rem 2rem;
+            margin: 4rem auto 0 auto;
+            /* background-color: #1e1e1e; */
+            /* border-radius: 8px; */
+            /* border: 1px solid #333; */
+        }
+        .projects-container h2 {
+            color: #4ec9b0;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        #user-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #1e1e1e;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #333;
+            font-size: 0.9rem;
+        }
+        #user-status a {
+            color: #f44747;
+            text-decoration: none;
+            margin-left: 1rem;
+            font-weight: bold;
+        }
+        .scrolling-banner {
+            background-color: #c53030; /* A professional red */
+            color: white;
+            padding: 0.5rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .scrolling-banner p {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll-left 35s linear infinite;
+            font-size: 1rem;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-150%); } /* Adjust based on text length */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Staggered animation for cards */
+        .course-card:nth-child(1) { animation-delay: 0.1s; }
+        .course-card:nth-child(2) { animation-delay: 0.2s; }
+        .course-card:nth-child(3) { animation-delay: 0.3s; }
+        .course-card:nth-child(4) { animation-delay: 0.4s; }
+        .course-card:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <div class="scrolling-banner">
+        <p>Toi, oui toi qui suis cette formation, c'est à toi de changer le visage de cette page pour une page professionnelle. Si à la fin de cette formation tu n'es pas en mesure de le faire, tu devras la refaire.</p>
+    </div>
+
+    <div id="user-status">
+        <span>Chargement...</span>
+    </div>
+
+    <header class="page-header">
+        <div class="container">
+            <h1>Plateforme d'Apprentissage</h1>
+            <p>Choisissez un langage pour commencer votre aventure dans le code.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="courses">
+            <a href="cours c.html" class="course-card"><h2>Langage C</h2><p>Maîtrisez les bases de la programmation système avec le langage C.</p></a>
+            <a href="cour html.html" class="course-card"><h2>HTML</h2><p>Apprenez à construire la structure des pages web avec HTML.</p></a>
+            <a href="cours css.html" class="course-card"><h2>CSS</h2><p>Découvrez comment styliser vos pages web pour un design unique.</p></a>
+            <a href="cours js.html" class="course-card"><h2>JavaScript</h2><p>Rendez vos pages web interactives et dynamiques.</p></a>
+            <a href="cours-vibe-coding.html" class="course-card"><h2>Coder avec l'IA</h2><p>Apprenez à collaborer efficacement avec une IA.</p></a>
+        </div>
+
+        <div class="projects-container">
+            <h2>🚀 Mettez vos compétences en pratique !</h2>
+            <p>Le meilleur moyen d'apprendre est de construire. Lancez-vous dans notre premier projet guidé !</p>
+            <a href="projet-portfolio.html" class="course-card" style="width: 100%; max-width: 500px; margin: 2rem auto; text-align: left; animation-delay: 0.6s;">
+                <h2 style="color: #4ec9b0;">Projet : Portfolio Personnel</h2>
+                <p>Créez votre propre site portfolio en utilisant HTML, CSS et JavaScript pour présenter vos futurs projets.</p>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStatusDiv = document.getElementById('user-status');
+            const currentUser = localStorage.getItem('currentUser');
+
+            if (currentUser) {
+                userStatusDiv.innerHTML = `Connecté en tant que : <strong>${currentUser}</strong> <a href="#" onclick="logout()">Déconnexion</a>`;
+            } else {
+                userStatusDiv.innerHTML = `<a href="login.html">Connexion / Inscription</a>`;
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

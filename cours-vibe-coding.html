@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cours : Vibe Coding</title>
+  <style>
+        body { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; background: #1e1e1e; color: #d4d4d4; height: 100%; overflow: hidden; }
+        .app-container { display: flex; height: 100vh; background: #1e1e1e; }
+        .sidebar { width: 300px; background: #252526; border-right: 1px solid #3e3e42; display: flex; flex-direction: column; overflow-y: auto; }
+        .sidebar-header { padding: 20px; background: #2d2d30; border-bottom: 1px solid #3e3e42; }
+        .sidebar-title { color: #ffffff; font-size: 1.2rem; font-weight: 600; margin: 0 0 5px 0; }
+        .sidebar-subtitle { color: #cccccc; font-size: 0.9rem; margin: 0; }
+        .lessons-list { flex: 1; padding: 10px 0; }
+        .lesson-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .lesson-item:hover { background: #2a2d2e; }
+        .lesson-item.active { background: #094771; border-left-color: #007acc; color: #ffffff; }
+        .lesson-item.completed { border-left-color: #4ec9b0; }
+        .lesson-status { font-size: 0.8rem; padding: 2px 6px; border-radius: 3px; }
+        .status-completed { background: #4ec9b0; color: #000; }
+        .status-progress { background: #dcdcaa; color: #000; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .content-header { padding: 15px 20px; background: #2d2d30; border-bottom: 1px solid #3e3e42; display: flex; justify-content: space-between; align-items: center; }
+        .lesson-title { color: #ffffff; font-size: 1.3rem; font-weight: 600; margin: 0; }
+        .lesson-progress { display: flex; gap: 10px; align-items: center; }
+        .progress-bar { width: 100px; height: 6px; background: #3e3e42; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #007acc; transition: width 0.3s; }
+        .content-body { flex: 1; display: flex; overflow: hidden; }
+        .theory-panel { width: 50%; background: #1e1e1e; border-right: 1px solid #3e3e42; overflow-y: auto; padding: 20px; }
+        .code-panel { width: 50%; display: flex; flex-direction: column; background: #1e1e1e; }
+        .code-editor-container { flex: 1; display: flex; flex-direction: column; }
+        .editor-header { padding: 10px 15px; background: #2d2d30; border-bottom: 1px solid #3e3e42; display: flex; justify-content: space-between; align-items: center; }
+        .editor-title { color: #cccccc; font-size: 0.9rem; }
+        .editor-actions { display: flex; gap: 10px; }
+        .btn { padding: 6px 12px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all 0.2s; }
+        .btn-primary { background: #007acc; color: white; }
+        .btn-primary:hover { background: #005a9e; }
+        .btn-success { background: #4ec9b0; color: #000; }
+        .btn-success:hover { background: #3ba896; }
+        .btn-secondary { background: #3e3e42; color: #cccccc; }
+        .btn-secondary:hover { background: #4a4a4f; }
+        .code-editor { flex: 1; background: #1e1e1e; border: none; outline: none; padding: 15px; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 14px; color: #d4d4d4; resize: none; line-height: 1.5; }
+        .terminal-container { height: 200px; background: #0c0c0c; border-top: 1px solid #3e3e42; display: flex; flex-direction: column; }
+        .terminal-header { padding: 8px 15px; background: #2d2d30; border-bottom: 1px solid #3e3e42; display: flex; justify-content: space-between; align-items: center; }
+        .terminal-title { color: #cccccc; font-size: 0.8rem; }
+        .terminal-output { flex: 1; padding: 10px; overflow-y: auto; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; line-height: 1.4; }
+        .output-line { margin-bottom: 2px; }
+        .theory-content h2 { color: #4ec9b0; font-size: 1.4rem; margin-bottom: 15px; border-bottom: 2px solid #3e3e42; padding-bottom: 5px; }
+        .theory-content h3 { color: #dcdcaa; font-size: 1.1rem; margin: 20px 0 10px 0; }
+        .theory-content p { line-height: 1.6; margin-bottom: 15px; color: #cccccc; }
+        .code-example { background: #2d2d30; border: 1px solid #3e3e42; border-radius: 4px; padding: 15px; margin: 15px 0; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px; overflow-x: auto; }
+        .code-example pre { margin: 0; color: #d4d4d4; }
+        .highlight { background: #264f78; padding: 2px 4px; border-radius: 2px; }
+        .exercise-box { background: #2d2d30; border-left: 4px solid #007acc; padding: 15px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .exercise-title { color: #ffffff; font-weight: 600; margin-bottom: 10px; }
+        .exercise-description { color: #cccccc; margin-bottom: 10px; }
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 4px; color: white; font-size: 0.9rem; z-index: 1000; transform: translateX(400px); transition: transform 0.3s ease; }
+        .toast.show { transform: translateX(0); }
+        .toast-success { background: #4ec9b0; color: #000; }
+        .toast-error { background: #f44747; }
+    </style>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="sidebar">
+    <div class="sidebar-header">
+     <h1 class="sidebar-title">Vibe Coding</h1>
+     <p class="sidebar-subtitle">Écrire du code propre</p>
+    </div>
+    <div class="lessons-list" id="lessonsList"></div>
+   </div>
+   <div class="main-content">
+    <div class="content-header">
+     <h2 class="lesson-title" id="currentLessonTitle">Sélectionnez une leçon</h2>
+     <div class="lesson-progress"><span id="progressText">0/3</span>
+      <div class="progress-bar">
+       <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+     </div>
+    </div>
+    <div class="content-body">
+     <div class="theory-panel">
+      <div class="theory-content" id="theoryContent">
+       <h2>✨ Bienvenue au cours de Vibe Coding !</h2>
+       <p>Ce cours ne porte pas sur un langage, mais sur l'art d'écrire du code que les humains (y compris votre futur vous) peuvent comprendre.</p>
+      </div>
+     </div>
+     <div class="code-panel">
+      <div class="code-editor-container">
+       <div class="editor-header"><span class="editor-title">Éditeur de Prompt</span>
+        <div class="editor-actions">
+         <button class="btn btn-primary" onclick="showSolution()">Voir la correction</button>
+         <button class="btn btn-success" onclick="validateExercise()">Valider</button>
+        </div>
+       </div><textarea class="code-editor" id="codeEditor"></textarea>
+      </div>
+      <div class="terminal-container">
+       <div class="terminal-header"><span class="terminal-title">Analyse du Prompt</span></div>
+       <div class="terminal-output" id="terminalOutput">
+        <div class="output-line output-info">Le terminal affichera la correction et les points à retenir.</div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const courseData = {
+        "🧠 Coder avec l'IA": [
+            {
+                id: "role-of-prompt",
+                title: "1. Le rôle du Prompt",
+                theory: `
+                    <h2>🎯 1. Comprendre le rôle du prompt</h2>
+                    <p>Un prompt est une instruction claire et ciblée que vous donnez à l’IA pour qu’elle exécute une tâche : écrire du code, structurer une fiche, créer un design, etc. Le prompt est votre langage de commande naturel.</p>
+                    <h3>Exemple</h3>
+                    <p><strong>Mauvais prompt :</strong></p>
+                    <div class="code-example"><pre>Fais-moi un site</pre></div>
+                    <p><strong>Bon prompt :</strong></p>
+                    <div class="code-example"><pre>Crée une page HTML simple avec un titre “Bienvenue sur ABMCY” et un bouton “Découvrir” centré.</pre></div>
+                    <div class="exercise-box">
+                        <div class="exercise-title">🎯 Exercice : Votre premier bon prompt</div>
+                        <div class="exercise-description">Dans l'éditeur, écrivez un prompt pour demander à l'IA de générer une fonction JavaScript qui additionne deux nombres.</div>
+                    </div>
+                `,
+                initialCode: `// Écrivez votre prompt ici...`,
+                validation: (code) => code.toLowerCase().includes('génère') && code.toLowerCase().includes('javascript') && code.toLowerCase().includes('additionne'),
+                takeaways: `
+                    <p><strong>Points clés à retenir :</strong></p>
+                    <ul>
+                        <li>L'IA ne devine pas : elle suit votre intention.</li>
+                        <li>Plus vous êtes clair et précis, plus la réponse sera pertinente.</li>
+                    </ul>
+                `,
+                solution: `Génère une fonction JavaScript nommée 'addition' qui prend deux paramètres (a, b) et retourne leur somme.`
+            },
+            {
+                id: "power-words",
+                title: "2. Les Mots-Clés Puissants",
+                theory: `
+                    <h2>🗝️ 2. Les mots de questionnement puissants</h2>
+                    <p>Voici les mots-clés à intégrer dans vos prompts pour guider l’IA comme un pro :</p>
+                    <table>
+                        <thead><tr><th>Mot-clé</th><th>Utilité</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Créer</strong></td><td>Générer du contenu ou du code.</td></tr>
+                            <tr><td><strong>Structurer</strong></td><td>Organiser des idées ou données.</td></tr>
+                            <tr><td><strong>Expliquer</strong></td><td>Obtenir une pédagogie claire.</td></tr>
+                            <tr><td><strong>Optimiser</strong></td><td>Améliorer un contenu ou un code.</td></tr>
+                            <tr><td><strong>Transformer</strong></td><td>Passer d’un format à un autre.</td></tr>
+                            <tr><td><strong>Lister</strong></td><td>Obtenir des listes claires.</td></tr>
+                            <tr><td><strong>Adapter</strong></td><td>Contextualiser selon un public.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="exercise-box">
+                        <div class="exercise-title">🎯 Exercice : Utiliser un mot-clé</div>
+                        <div class="exercise-description">Écrivez un prompt qui utilise le mot-clé "Structurer" pour organiser les informations d'une page d'accueil pour une plateforme artisanale.</div>
+                    </div>
+                `,
+                initialCode: ``,
+                validation: (code) => code.toLowerCase().includes('structure') && code.toLowerCase().includes('page d\'accueil'),
+                takeaways: `
+                    <p><strong>Points clés à retenir :</strong></p>
+                    <ul>
+                        <li>Commencer votre prompt par un verbe d'action fort (Créer, Expliquer, etc.) aide l'IA à comprendre immédiatement l'objectif.</li>
+                    </ul>
+                `,
+                solution: `Structure une page d’accueil pour une plateforme artisanale avec les sections suivantes :
+1. Héros avec un slogan accrocheur.
+2. Section "Nos artisans vedettes".
+3. Grille de produits populaires.`
+            },
+            {
+                id: "website-in-minutes",
+                title: "3. Créer un site avec l'IA",
+                theory: `
+                    <h2>🚀 Créer un site web en quelques minutes</h2>
+                    <p>L'IA peut générer une page web complète (HTML et CSS) en une seule fois si le prompt est bien formulé. La clé est de décomposer votre demande en parties logiques.</p>
+                    <h3>Les 4 points à connecter dans votre tête :</h3>
+                    <ul>
+                        <li><strong>Objectif :</strong> Que voulez-vous créer ? (Ex: un site portfolio)</li>
+                        <li><strong>Public cible :</strong> Pour qui est ce site ? (Ex: pour des recruteurs)</li>
+                        <li><strong>Contexte :</strong> Quelles sont les informations clés ? (Ex: mon nom, mes projets, mes compétences)</li>
+                        <li><strong>Intention :</strong> Quel est le but ? (Ex: décrocher un emploi)</li>
+                    </ul>
+                    <h3>Exemple de prompt puissant</h3>
+                    <div class="code-example"><pre>Crée le code pour une page de portfolio complète (HTML et CSS dans un seul fichier) pour un développeur web.
+La page doit avoir :
+1. Un header avec mon nom "Alex Durand" et une navigation simple.
+2. Une section "À propos" avec une courte biographie.
+3. Une section "Projets" avec 3 cartes de projets.
+4. Un footer avec des liens vers mes réseaux sociaux.
+Utilise un thème sombre, professionnel et moderne.</pre></div>
+                    <div class="exercise-box">
+                        <div class="exercise-title">🎯 Exercice : Votre propre site</div>
+                        <div class="exercise-description">Écrivez un prompt pour générer une page d'accueil simple pour un site de e-commerce vendant des savons artisanaux. Précisez les sections que vous souhaitez.</div>
+                    </div>
+                `,
+                initialCode: ``,
+                validation: (code) => code.toLowerCase().includes('page d\'accueil') && code.toLowerCase().includes('e-commerce') && code.toLowerCase().includes('savons'),
+                takeaways: `
+                    <p><strong>Points clés à retenir :</strong></p>
+                    <ul>
+                        <li>Vous n'avez pas besoin de savoir coder, mais vous devez savoir formuler votre besoin avec précision.</li>
+                        <li>L’IA est un collaborateur, pas un magicien. Vous restez le stratège, elle est votre outil.</li>
+                        <li>Chaque prompt est un prototype : vous pouvez ajuster, reformuler et affiner.</li>
+                    </ul>
+                `,
+                solution: `Crée le code HTML et CSS pour la page d'accueil d'un site e-commerce de savons artisanaux.
+La page doit contenir :
+- Un header avec le logo et un menu.
+- Une section présentant les 3 savons les plus populaires.
+- Un footer avec les informations de contact.`
+            }
+        ]
+    };
+
+    // --- Logique du cours (similaire aux autres pages) ---
+    let currentLesson = null;
+    let completedLessons = new Set();
+    let userCodeCache = {};
+
+    function init() {
+        const currentUser = localStorage.getItem('currentUser');
+
+        const savedProgress = localStorage.getItem(`${currentUser}_vibeCodingProgress`);
+        if (savedProgress) completedLessons = new Set(JSON.parse(savedProgress));
+        
+        const savedCode = localStorage.getItem(`${currentUser}_vibeCodingCode`);
+        if (savedCode) userCodeCache = JSON.parse(savedCode);
+
+        generateLessonsList();
+        updateProgress();
+        selectLesson(Object.values(courseData).flat()[0].id);
+    }
+
+    function generateLessonsList() {
+        const container = document.getElementById('lessonsList');
+        container.innerHTML = '';
+        Object.entries(courseData).forEach(([category, lessons]) => {
+            const lessonsHtml = lessons.map(lesson => `
+                <div class="lesson-item ${currentLesson?.id === lesson.id ? 'active' : ''} ${completedLessons.has(lesson.id) ? 'completed' : ''}" 
+                     onclick="selectLesson('${lesson.id}')">
+                    <span>${lesson.title}</span>
+                    <span class="lesson-status ${completedLessons.has(lesson.id) ? 'status-completed' : 'status-progress'}">
+                        ${completedLessons.has(lesson.id) ? '✓' : '○'}
+                    </span>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="lesson-category">
+                <div class="category-header"><span>${category}</span><span class="category-arrow">▼</span></div>
+                <div class="category-lessons">${lessonsHtml}</div>
+            </div>`;
+        });
+    }
+
+    function selectLesson(lessonId) {
+        currentLesson = Object.values(courseData).flat().find(l => l.id === lessonId);
+        if (!currentLesson) return;
+
+        document.getElementById('currentLessonTitle').textContent = currentLesson.title;
+        document.getElementById('theoryContent').innerHTML = currentLesson.theory;
+        document.getElementById('codeEditor').value = userCodeCache[lessonId] || currentLesson.initialCode;
+        
+        clearTerminal();
+        generateLessonsList();
+    }
+
+    function showSolution() {
+        if (currentLesson) {
+            clearTerminal();
+            addHtmlToTerminal('<h3>💡 Points à retenir</h3>' + (currentLesson.takeaways || '<p>Aucun point clé.</p>'));
+            addHtmlToTerminal('<h3>✅ Correction de l\'exercice</h3>');
+            addCodeToTerminal(currentLesson.solution || '// Aucune solution.');
+        }
+    }
+
+    function requireLogin() {
+        const currentUser = localStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = `login.html?course=cours-vibe-coding.html`;
+            return false;
+        }
+        return currentUser;
+    }
+
+    function validateExercise() {
+        if (!currentLesson) {
+            showToast("Sélectionnez une leçon.", 'error');
+            return;
+        }
+        const currentUser = requireLogin();
+        if (!currentUser) return;
+
+        const code = document.getElementById('codeEditor').value;
+        if (currentLesson.validation(code)) {
+            userCodeCache[currentLesson.id] = code;
+            localStorage.setItem(`${currentUser}_vibeCodingCode`, JSON.stringify(userCodeCache));
+            
+            completedLessons.add(currentLesson.id);
+            localStorage.setItem(`${currentUser}_vibeCodingProgress`, JSON.stringify([...completedLessons]));
+            
+            showToast('🎉 Exercice validé !', 'success');
+            updateProgress();
+            generateLessonsList();
+        } else {
+            showToast('❌ Pas tout à fait. Relisez les instructions.', 'error');
+        }
+    }
+
+    function clearTerminal() {
+        document.getElementById('terminalOutput').innerHTML = '';
+    }
+
+    function addHtmlToTerminal(html) {
+        const terminal = document.getElementById('terminalOutput');
+        const container = document.createElement('div');
+        container.innerHTML = html;
+        terminal.appendChild(container);
+    }
+
+    function addCodeToTerminal(codeText) {
+        const terminal = document.getElementById('terminalOutput');
+        const pre = document.createElement('pre');
+        pre.className = 'code-example';
+        pre.style.margin = '5px 0';
+        pre.textContent = codeText;
+        terminal.appendChild(pre);
+    }
+
+    function updateProgress() {
+        const totalLessons = Object.values(courseData).flat().length;
+        const completedCount = completedLessons.size;
+        const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+        document.getElementById('progressText').textContent = `${completedCount}/${totalLessons}`;
+        document.getElementById('progressFill').style.width = `${progressPercent}%`;
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast toast-${type} show`;
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+ </body>
+</html>

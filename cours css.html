@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cours Interactif CSS</title>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #1e1e1e;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #252526;
+            border-right: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .sidebar-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .sidebar-subtitle {
+            color: #cccccc;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .lessons-list {
+            flex: 1;
+            padding: 10px 0;
+        }
+
+        .lesson-category {
+            margin-bottom: 10px;
+        }
+
+        .category-header {
+            padding: 10px 20px;
+            background: #2d2d30;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #3e3e42;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header:hover {
+            background: #37373d;
+        }
+
+        .category-arrow {
+            transition: transform 0.2s;
+        }
+
+        .category-header.collapsed .category-arrow {
+            transform: rotate(-90deg);
+        }
+
+        .lesson-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-item:hover {
+            background: #2a2d2e;
+        }
+
+        .lesson-item.active {
+            background: #094771;
+            border-left-color: #007acc;
+            color: #ffffff;
+        }
+
+        .lesson-item.completed {
+            border-left-color: #4ec9b0;
+        }
+
+        .lesson-status {
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .status-completed {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .status-progress {
+            background: #dcdcaa;
+            color: #000;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 15px 20px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-title {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .lesson-progress {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: #3e3e42;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #007acc;
+            transition: width 0.3s;
+        }
+
+        .content-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .theory-panel {
+            width: 50%;
+            background: #1e1e1e;
+            border-right: 1px solid #3e3e42;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .code-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background: #1e1e1e;
+        }
+
+        .code-editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-header {
+            padding: 10px 15px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-title {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #007acc;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+
+        .btn-success {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .btn-success:hover {
+            background: #3ba896;
+        }
+
+        .btn-secondary {
+            background: #3e3e42;
+            color: #cccccc;
+        }
+
+        .btn-secondary:hover {
+            background: #4a4a4f;
+        }
+
+        .code-editor {
+            flex: 1;
+            background: #1e1e1e;
+            border: none;
+            outline: none;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            color: #d4d4d4;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        .terminal-container {
+            height: 200px;
+            background: #0c0c0c;
+            border-top: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            padding: 8px 15px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-title {
+            color: #cccccc;
+            font-size: 0.8rem;
+        }
+
+        .terminal-output {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .output-line {
+            margin-bottom: 2px;
+        }
+
+        .output-success {
+            color: #4ec9b0;
+        }
+
+        .output-error {
+            color: #f44747;
+        }
+
+        .output-warning {
+            color: #ffcc02;
+        }
+
+        .output-info {
+            color: #569cd6;
+        }
+
+        .theory-content h2 {
+            color: #4ec9b0;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3e3e42;
+            padding-bottom: 5px;
+        }
+
+        .theory-content h3 {
+            color: #dcdcaa;
+            font-size: 1.1rem;
+            margin: 20px 0 10px 0;
+        }
+
+        .theory-content p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #cccccc;
+        }
+
+        .code-example {
+            background: #2d2d30;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .code-example pre {
+            margin: 0;
+            color: #d4d4d4;
+        }
+
+        .highlight {
+            background: #264f78;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .exercise-box {
+            background: #2d2d30;
+            border-left: 4px solid #007acc;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .exercise-title {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .exercise-description {
+            color: #cccccc;
+            margin-bottom: 10px;
+        }
+
+        .exercise-hint {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            color: #dcdcaa;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .toast-error {
+            background: #f44747;
+        }
+
+        .toast-info {
+            background: #007acc;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .content-body {
+                flex-direction: column;
+            }
+            
+            .theory-panel,
+            .code-panel {
+                width: 100%;
+            }
+            
+            .terminal-container {
+                height: 150px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="sidebar">
+    <div class="sidebar-header">
+     <h1 class="sidebar-title">Cours Interactif CSS</h1>
+     <p class="sidebar-subtitle">Professeur Style</p>
+    </div>
+    <div class="lessons-list" id="lessonsList"><!-- Les leçons seront générées dynamiquement -->
+    </div>
+   </div>
+   <div class="main-content">
+    <div class="content-header">
+     <h2 class="lesson-title" id="currentLessonTitle">Sélectionnez une leçon pour commencer</h2>
+     <div class="lesson-progress"><span id="progressText">0/11</span>
+      <div class="progress-bar">
+       <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+     </div>
+    </div>
+    <div class="content-body">
+     <div class="theory-panel">
+      <div class="theory-content" id="theoryContent">
+       <h2>🎨 Bienvenue dans l'apprentissage du CSS !</h2>
+       <p>Sélectionnez une leçon dans le menu de gauche pour commencer à styliser le web.</p>
+       <h3>📚 Comment utiliser ce cours :</h3>
+       <ol>
+        <li><strong>Choisissez une leçon</strong> dans le menu de gauche.</li>
+        <li><strong>Lisez la théorie</strong> sur les propriétés CSS.</li>
+        <li><strong>Écrivez du CSS</strong> dans l'éditeur à droite.</li>
+        <li><strong>Visualisez le résultat</strong> en direct dans le panneau de rendu.</li>
+        <li><strong>Validez l'exercice</strong> pour passer à la suite.</li>
+       </ol>
+       <div class="exercise-box">
+        <div class="exercise-title">
+         💡 Astuce
+        </div>
+        <div class="exercise-description">
+         Le CSS (Cascading Style Sheets) est le langage qui permet de mettre en forme les documents HTML.
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="code-panel">
+      <div class="code-editor-container">
+       <div class="editor-header"><span class="editor-title">Éditeur CSS - style.css</span>
+        <div class="editor-actions"><button class="btn btn-secondary" onclick="resetCode()">Reset</button> <button class="btn btn-primary" onclick="runCode()">Appliquer</button> <button class="btn btn-success" onclick="validateExercise()">Valider</button>
+        </div>
+       </div><textarea class="code-editor" id="codeEditor" placeholder="/* Écrivez votre code CSS ici... */"></textarea>
+      </div>
+      <div class="terminal-container">
+       <div class="terminal-header"><span class="terminal-title">Rendu Visuel</span> <button class="btn btn-secondary" onclick="clearTerminal()">Effacer</button>
+       </div>
+       <div class="terminal-output" id="terminalOutput">
+        <div class="output-line output-info" style="color: #555; padding: 15px;">
+         Appliquez du style pour voir le résultat ici.
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+        // HTML de base pour le rendu visuel
+        const previewHtml = `
+            <div class="card">
+                <h1 id="main-title">Titre Principal</h1>
+                <p class="content">Ceci est un paragraphe de contenu pour tester le style.</p>
+                <div class="item-container">
+                    <div class="item">1</div>
+                    <div class="item">2</div>
+                    <div class="item">3</div>
+                </div>
+                <button class="action-button" type="button">Cliquez ici</button>
+            </div>
+        `;
+
+        // Données du cours
+        const courseData = {
+            "🎨 Fondamentaux du CSS": [
+                {
+                    id: "intro-css",
+                    title: "Introduction au CSS",
+                    theory: `
+                        <h2>Qu'est-ce que le CSS ?</h2>
+                        <p>CSS signifie <span class="highlight">Cascading Style Sheets</span> (Feuilles de Style en Cascade). C'est le langage utilisé pour décrire la présentation d'un document écrit en HTML.</p>
+                        <h3>Syntaxe de base</h3>
+                        <p>Une règle CSS se compose d'un sélecteur et d'un bloc de déclaration.</p>
+                        <div class="code-example"><pre>sélecteur {
+    propriété: valeur;
+}</pre></div>
+                        <p>Par exemple, pour changer la couleur de fond de toute la page :</p>
+                        <div class="code-example"><pre>body {
+    background-color: lightblue;
+}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Changer le fond</div>
+                            <div class="exercise-description">Dans l'éditeur, utilisez le sélecteur <code>body</code> pour changer la couleur de fond (<code>background-color</code>) en <code>#333</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Changez la couleur de fond ici */`,
+                    validation: (code) => /body\s*\{\s*background-color\s*:\s*#333\s*;\s*\}/i.test(code.replace(/\s/g, '')),
+                    solution: `body {\n    background-color: #333;\n}`
+                },
+                {
+                    id: "selectors",
+                    title: "Sélecteurs de base",
+                    theory: `
+                        <h2>Cibler les éléments</h2>
+                        <p>Les sélecteurs permettent de choisir quels éléments HTML vous voulez styliser.</p>
+                        <h3>Sélecteurs courants</h3>
+                        <ul>
+                            <li><strong>Sélecteur d'élément :</strong> Cible toutes les balises d'un type. Ex: <code>p { ... }</code></li>
+                            <li><strong>Sélecteur de classe :</strong> Cible les éléments avec un attribut <code>class</code>. Commence par un point. Ex: <code>.card { ... }</code></li>
+                            <li><strong>Sélecteur d'ID :</strong> Cible un élément unique avec un attribut <code>id</code>. Commence par un dièse. Ex: <code>#main-title { ... }</code></li>
+                        </ul>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Cibler par classe</div>
+                            <div class="exercise-description">Ciblez l'élément avec la classe <code>.card</code> et donnez-lui un arrière-plan (<code>background-color</code>) de <code>#1e1e1e</code> et une bordure (<code>border</code>) de <code>1px solid #555</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Ciblez la carte ici */`,
+                    validation: (code) => /\.card\s*\{/i.test(code) && /background-color\s*:/i.test(code) && /border\s*:/i.test(code),
+                    solution: `.card {\n    background-color: #1e1e1e;\n    border: 1px solid #555;\n}`
+                }
+            ],
+            "💅 Propriétés de Style": [
+                {
+                    id: "colors-text",
+                    title: "Couleurs et Texte",
+                    theory: `
+                        <h2>Styliser le contenu</h2>
+                        <p>Les propriétés les plus courantes concernent la couleur et la typographie.</p>
+                        <h3>Couleur du texte</h3>
+                        <p>La propriété <code>color</code> change la couleur du texte.</p>
+                        <div class="code-example"><pre>h1 {\n    color: #4ec9b0;\n}</pre></div>
+                        <h3>Taille de la police</h3>
+                        <p>La propriété <code>font-size</code> ajuste la taille du texte. Les unités courantes sont <code>px</code> (pixels), <code>em</code>, et <code>rem</code>.</p>
+                        <div class="code-example"><pre>p {\n    font-size: 16px;\n}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Styliser le titre</div>
+                            <div class="exercise-description">Utilisez le sélecteur d'ID <code>#main-title</code> pour changer sa couleur en <code>#00aaff</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Stylisez le titre principal ici */`,
+                    validation: (code) => /#main-title\s*\{\s*color\s*:\s*#00aaff\s*;\s*\}/i.test(code.replace(/\s/g, '')),
+                    solution: `#main-title {\n    color: #00aaff;\n}`
+                },
+                {
+                    id: "box-model-padding",
+                    title: "Le modèle de boîte (Padding)",
+                    theory: `
+                        <h2>Le modèle de boîte</h2>
+                        <p>Chaque élément HTML peut être vu comme une boîte. Cette boîte a un contenu, une marge intérieure (padding), une bordure (border) et une marge extérieure (margin).</p>
+                        <h3>Le Padding</h3>
+                        <p>Le <code>padding</code> est l'espace entre le contenu et la bordure. Il crée de l'espace à l'intérieur de l'élément.</p>
+                        <div class="code-example"><pre>.card {\n    padding: 20px;\n}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Ajouter du padding</div>
+                            <div class="exercise-description">Ajoutez un <code>padding</code> de <code>25px</code> à l'élément avec la classe <code>.card</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `.card {
+    background-color: #1e1e1e;
+    border: 1px solid #555;
+    /* Ajoutez le padding ici */
+}`,
+                    validation: (code) => /\.card\s*\{[^{}]*padding\s*:\s*25px\s*;/i.test(code),
+                    solution: `.card {\n    background-color: #1e1e1e;\n    border: 1px solid #555;\n    padding: 25px;\n}`
+                },
+                 {
+                    id: "box-model-margin",
+                    title: "Le modèle de boîte (Margin)",
+                    theory: `
+                        <h2>Le modèle de boîte (suite)</h2>
+                        <h3>La Marge</h3>
+                        <p>La <code>margin</code> est l'espace à l'extérieur de la bordure. Elle est utilisée pour créer de l'espace entre les éléments.</p>
+                        <div class="code-example"><pre>.card {\n    margin: 30px;\n}</pre></div>
+                        <p>Cela ajoutera 30 pixels d'espace tout autour de la carte.</p>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Ajouter une marge</div>
+                            <div class="exercise-description">Ajoutez une <code>margin</code> de <code>40px</code> au bouton qui a la classe <code>.action-button</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Ciblez le bouton ici */`,
+                    validation: (code) => /\.action-button\s*\{\s*margin\s*:\s*40px\s*;\s*\}/i.test(code.replace(/\s/g, '')),
+                    solution: `.action-button {\n    margin: 40px;\n}`
+                }
+            ],
+            "🎯 Sélecteurs Avancés": [
+                {
+                    id: "pseudo-classes",
+                    title: "Pseudo-classes",
+                    theory: `
+                        <h2>Styliser des états</h2>
+                        <p>Les pseudo-classes permettent de styliser un élément en fonction de son état (survolé, cliqué, etc.).</p>
+                        <h3>Le survol : <code>:hover</code></h3>
+                        <p>C'est l'une des plus utilisées. Elle s'applique quand le curseur de la souris est sur l'élément.</p>
+                        <div class="code-example"><pre>.action-button:hover {
+    background-color: #005a9e;
+}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Bouton interactif</div>
+                            <div class="exercise-description">Faites en sorte que le bouton avec la classe <code>.action-button</code> change de couleur de fond pour <code>#4ec9b0</code> lorsqu'il est survolé.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Ciblez l'état de survol du bouton */`,
+                    validation: (code) => /\.action-button:hover\s*\{[^{}]*background-color\s*:\s*#4ec9b0\s*;/i.test(code),
+                    solution: `.action-button:hover {\n    background-color: #4ec9b0;\n}`
+                }
+            ],
+            "📐 Mise en Page (Flexbox)": [
+                {
+                    id: "flexbox-intro",
+                    title: "Introduction à Flexbox",
+                    theory: `
+                        <h2>Alignement facile avec Flexbox</h2>
+                        <p>Flexbox est un modèle de mise en page conçu pour aligner et distribuer l'espace entre les éléments d'un conteneur.</p>
+                        <h3>Activer Flexbox</h3>
+                        <p>Pour commencer, appliquez <span class="highlight">display: flex;</span> au conteneur parent.</p>
+                        <div class="code-example"><pre>.item-container {\n    display: flex;\n}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Activer Flexbox</div>
+                            <div class="exercise-description">Appliquez <code>display: flex;</code> au conteneur avec la classe <code>.item-container</code> pour aligner les boîtes numérotées horizontalement.</div>
+                        </div>
+                    `,
+                    initialCode: `/* Ciblez le conteneur des items */`,
+                    validation: (code) => /\.item-container\s*\{\s*display\s*:\s*flex\s*;\s*\}/i.test(code.replace(/\s/g, '')),
+                    solution: `.item-container {\n    display: flex;\n}`
+                },
+                {
+                    id: "flexbox-justify",
+                    title: "Alignement horizontal",
+                    theory: `
+                        <h2>Distribuer l'espace horizontal</h2>
+                        <p>La propriété <span class="highlight">justify-content</span> contrôle l'alignement des éléments sur l'axe principal (horizontal par défaut).</p>
+                        <h3>Valeurs communes</h3>
+                        <ul>
+                            <li><code>flex-start</code>: (défaut) au début.</li>
+                            <li><code>center</code>: au centre.</li>
+                            <li><code>flex-end</code>: à la fin.</li>
+                            <li><code>space-between</code>: espace égal entre les éléments.</li>
+                            <li><code>space-around</code>: espace égal autour des éléments.</li>
+                        </ul>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Centrer les éléments</div>
+                            <div class="exercise-description">Utilisez <code>justify-content</code> pour centrer les éléments à l'intérieur de <code>.item-container</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `.item-container {
+    display: flex;
+    /* Ajoutez l'alignement ici */
+}`,
+                    validation: (code) => /justify-content\s*:\s*center\s*;/i.test(code),
+                    solution: `.item-container {\n    display: flex;\n    justify-content: center;\n}`
+                }
+            ],
+            "🏁 Mise en Page (Grid)": [
+                 {
+                    id: "grid-intro",
+                    title: "Introduction à Grid",
+                    theory: `
+                        <h2>Mise en page en 2D avec Grid</h2>
+                        <p>CSS Grid est un système de mise en page bidimensionnel (lignes et colonnes), parfait pour les layouts complexes.</p>
+                        <h3>Créer une grille</h3>
+                        <p>On active Grid avec <span class="highlight">display: grid;</span>. Ensuite, on définit les colonnes avec <span class="highlight">grid-template-columns</span>.</p>
+                        <div class="code-example"><pre>.item-container {
+    display: grid;
+    grid-template-columns: 100px 100px 100px; /* Trois colonnes de 100px */
+    gap: 10px; /* Espace entre les éléments */
+}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Créer une grille</div>
+                            <div class="exercise-description">Transformez <code>.item-container</code> en une grille de 3 colonnes de taille égale, en utilisant la nouvelle unité <code>fr</code> (fraction). Utilisez <code>1fr 1fr 1fr</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `.item-container {
+    /* Créez votre grille ici */
+}`,
+                    validation: (code) => /display\s*:\s*grid/i.test(code) && /grid-template-columns\s*:\s*1fr\s+1fr\s+1fr\s*;/i.test(code),
+                    solution: `.item-container {\n    display: grid;\n    grid-template-columns: 1fr 1fr 1fr;\n    gap: 10px;\n}`
+                }
+            ],
+            "✨ Transitions & Animations": [
+                {
+                    id: "transitions",
+                    title: "Transitions fluides",
+                    theory: `
+                        <h2>Animer les changements d'état</h2>
+                        <p>La propriété <span class="highlight">transition</span> permet de rendre les changements de style fluides (par exemple, lors d'un <code>:hover</code>).</p>
+                        <h3>Syntaxe</h3>
+                        <p>On spécifie la propriété à animer, la durée, et la fonction de timing.</p>
+                        <div class="code-example"><pre>.action-button {
+    background-color: #007acc;
+    transition: background-color 0.3s ease;
+}
+
+.action-button:hover {
+    background-color: #4ec9b0;
+}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Transition sur le bouton</div>
+                            <div class="exercise-description">Ajoutez une transition de 0.4 secondes sur la propriété <code>background-color</code> du bouton <code>.action-button</code>.</div>
+                        </div>
+                    `,
+                    initialCode: `.action-button {
+    /* Ajoutez la transition ici */
+}
+.action-button:hover {
+    background-color: #005a9e;
+}`,
+                    validation: (code) => /transition\s*:\s*background-color\s+0\.4s/i.test(code),
+                    solution: `.action-button {\n    transition: background-color 0.4s ease;\n}`
+                },
+                {
+                    id: "animations",
+                    title: "Animations @keyframes",
+                    theory: `
+                        <h2>Créer des animations complexes</h2>
+                        <p>Les <span class="highlight">@keyframes</span> permettent de définir les étapes d'une animation, que l'on peut ensuite appliquer à un élément.</p>
+                        <h3>Exemple</h3>
+                        <div class="code-example"><pre>@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+#main-title {
+    animation: fadeIn 2s ease-in-out;
+}</pre></div>
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice : Animer le titre</div>
+                            <div class="exercise-description">Créez une animation nommée <code>pulse</code> qui fait varier l'échelle (<code>transform: scale()</code>) de 1 à 1.05 et de retour à 1. Appliquez-la au titre <code>#main-title</code> pour qu'elle dure 2 secondes et se répète à l'infini (<code>infinite</code>).</div>
+                        </div>
+                    `,
+                    initialCode: `/* Définissez vos keyframes ici */
+
+#main-title {
+    /* Appliquez l'animation ici */
+}`,
+                    validation: (code) => /@keyframes\s+pulse/i.test(code) && /animation\s*:\s*pulse\s+2s.*infinite/i.test(code),
+                    solution: `@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+#main-title {
+    animation: pulse 2s infinite;
+}`
+                }
+            ]
+        };
+
+        // Variables globales
+        let currentLesson = null;
+        let completedLessons = new Set();
+        let collapsedCategories = new Set();
+        let userCodeCache = {};
+        let currentUser = "demoUserCss";
+
+        // Initialisation
+        function init() {
+            const savedProgress = localStorage.getItem('cssCourseProgress');
+            if (savedProgress) {
+                completedLessons = new Set(JSON.parse(savedProgress));
+            }
+            const savedCode = localStorage.getItem('cssCourseCode');
+            if (savedCode) {
+                userCodeCache = JSON.parse(savedCode);
+            }
+
+            generateLessonsList();
+            updateProgress();
+            runCode(); // Run once on load
+        }
+
+        // Générer la liste des leçons
+        function generateLessonsList() {
+            const container = document.getElementById('lessonsList');
+            container.innerHTML = '';
+
+            Object.entries(courseData).forEach(([category, lessons]) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'lesson-category';
+                const isCollapsed = collapsedCategories.has(category);
+                
+                const lessonsHtml = lessons.map(lesson => {
+                    const isCompleted = completedLessons.has(lesson.id);
+                    return `
+                        <div class="lesson-item ${currentLesson?.id === lesson.id ? 'active' : ''} ${isCompleted ? 'completed' : ''}" 
+                             onclick="selectLesson('${lesson.id}')">
+                            <span>${lesson.title}</span>
+                            <span class="lesson-status ${isCompleted ? 'status-completed' : 'status-progress'}">
+                                ${isCompleted ? '✓' : '○'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                categoryDiv.innerHTML = `
+                    <div class="category-header ${isCollapsed ? 'collapsed' : ''}" onclick="toggleCategory(event, '${category}')">
+                        <span>${category}</span>
+                        <span class="category-arrow">▼</span>
+                    </div>
+                    <div class="category-lessons" style="display: ${isCollapsed ? 'none' : 'block'}">${lessonsHtml}</div>
+                `;
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        // Basculer l'affichage d'une catégorie
+        function toggleCategory(event, category) {
+            const header = event.currentTarget;
+            const lessonsDiv = header.nextElementSibling;
+            if (collapsedCategories.has(category)) {
+                collapsedCategories.delete(category);
+                lessonsDiv.style.display = 'block';
+                header.classList.remove('collapsed');
+            } else {
+                collapsedCategories.add(category);
+                lessonsDiv.style.display = 'none';
+                header.classList.add('collapsed');
+            }
+        }
+
+        // Sélectionner une leçon
+        function selectLesson(lessonId) {
+            let foundLesson = Object.values(courseData).flat().find(l => l.id === lessonId);
+            if (!foundLesson) return;
+
+            currentLesson = foundLesson;
+            
+            document.getElementById('currentLessonTitle').textContent = foundLesson.title;
+            document.getElementById('theoryContent').innerHTML = foundLesson.theory;
+            document.getElementById('codeEditor').value = userCodeCache[lessonId] || foundLesson.initialCode;
+
+            generateLessonsList();
+            runCode();
+        }
+
+        // Appliquer le style CSS
+        function runCode() {
+            const cssCode = document.getElementById('codeEditor').value;
+            
+            if (currentLesson) {
+                userCodeCache[currentLesson.id] = cssCode;
+                localStorage.setItem('cssCourseCode', JSON.stringify(userCodeCache));
+            }
+
+            const terminal = document.getElementById('terminalOutput');
+            const iframe = document.createElement('iframe');
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.border = 'none';
+            terminal.innerHTML = '';
+            terminal.appendChild(iframe);
+
+            const iframeDoc = iframe.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(`
+                <html>
+                    <head>
+                        <style>
+                            body { 
+                                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+                                color: #e0e0e0;
+                                background-color: #0c0c0c;
+                                padding: 20px;
+                            }
+                            ${cssCode}
+                        </style>
+                    </head>
+                    <body>
+                        ${previewHtml}
+                    </body>
+                </html>
+            `);
+            iframeDoc.close();
+        }
+
+        // Valider l'exercice
+        function validateExercise() {
+            if (!currentLesson) {
+                showToast("Sélectionnez d'abord une leçon", 'error');
+                return;
+            }
+
+            const code = document.getElementById('codeEditor').value;
+
+            if (currentLesson.validation(code)) {
+                completedLessons.add(currentLesson.id);
+                localStorage.setItem('cssCourseProgress', JSON.stringify([...completedLessons]));
+                showToast('🎉 Exercice validé avec succès!', 'success');
+                updateProgress();
+                generateLessonsList();
+            } else {
+                showToast('❌ L\'exercice n\'est pas encore correct. Relisez la consigne.', 'error');
+            }
+        }
+
+        // Réinitialiser le code
+        function resetCode() {
+            if (currentLesson) {
+                document.getElementById('codeEditor').value = currentLesson.initialCode;
+                if (userCodeCache[currentLesson.id]) {
+                    delete userCodeCache[currentLesson.id];
+                    localStorage.setItem('cssCourseCode', JSON.stringify(userCodeCache));
+                }
+                runCode();
+                showToast('Code réinitialisé.', 'info');
+            }
+        }
+
+        // Effacer le terminal (ici, réinitialise le rendu)
+        function clearTerminal() {
+            document.getElementById('codeEditor').value = '';
+            runCode();
+        }
+
+        // Mettre à jour la progression
+        function updateProgress() {
+            const totalLessons = Object.values(courseData).flat().length;
+            const completedCount = completedLessons.size;
+            const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+
+            document.getElementById('progressText').textContent = `${completedCount}/${totalLessons}`;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+        }
+
+        // Afficher une notification toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialiser l'application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+ </body>
+</html>

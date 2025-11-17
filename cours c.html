@@ -1,0 +1,2097 @@
+
+<!doctype html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cours Interactif Langage C</title>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #1e1e1e;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #252526;
+            border-right: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .sidebar-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .sidebar-subtitle {
+            color: #cccccc;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .lessons-list {
+            flex: 1;
+            padding: 10px 0;
+        }
+
+        .lesson-category {
+            margin-bottom: 10px;
+        }
+
+        .category-header {
+            padding: 10px 20px;
+            background: #2d2d30;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #3e3e42;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header:hover {
+            background: #37373d;
+        }
+
+        .category-arrow {
+            transition: transform 0.2s;
+        }
+
+        .category-header.collapsed .category-arrow {
+            transform: rotate(-90deg);
+        }
+
+        .lesson-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-item:hover {
+            background: #2a2d2e;
+        }
+
+        .lesson-item.active {
+            background: #094771;
+            border-left-color: #007acc;
+            color: #ffffff;
+        }
+
+        .lesson-item.completed {
+            border-left-color: #4ec9b0;
+        }
+
+        .lesson-status {
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .status-completed {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .status-progress {
+            background: #dcdcaa;
+            color: #000;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 15px 20px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-title {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .lesson-progress {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: #3e3e42;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #007acc;
+            transition: width 0.3s;
+        }
+
+        .content-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .theory-panel {
+            width: 50%;
+            background: #1e1e1e;
+            border-right: 1px solid #3e3e42;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .code-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background: #1e1e1e;
+        }
+
+        .code-editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-header {
+            padding: 10px 15px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-title {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #007acc;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+
+        .btn-success {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .btn-success:hover {
+            background: #3ba896;
+        }
+
+        .btn-secondary {
+            background: #3e3e42;
+            color: #cccccc;
+        }
+
+        .btn-secondary:hover {
+            background: #4a4a4f;
+        }
+
+        .code-editor {
+            flex: 1;
+            background: #1e1e1e;
+            border: none;
+            outline: none;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            color: #d4d4d4;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        .terminal-container {
+            height: 200px;
+            background: #0c0c0c;
+            border-top: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            padding: 8px 15px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-title {
+            color: #cccccc;
+            font-size: 0.8rem;
+        }
+
+        .terminal-output {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .output-line {
+            margin-bottom: 2px;
+        }
+
+        .output-success {
+            color: #4ec9b0;
+        }
+
+        .output-error {
+            color: #f44747;
+        }
+
+        .output-warning {
+            color: #ffcc02;
+        }
+
+        .output-info {
+            color: #569cd6;
+        }
+
+        .theory-content h2 {
+            color: #4ec9b0;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3e3e42;
+            padding-bottom: 5px;
+        }
+
+        .theory-content h3 {
+            color: #dcdcaa;
+            font-size: 1.1rem;
+            margin: 20px 0 10px 0;
+        }
+
+        .theory-content p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #cccccc;
+        }
+
+        .code-example {
+            background: #2d2d30;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .code-example pre {
+            margin: 0;
+            color: #d4d4d4;
+        }
+
+        .highlight {
+            background: #264f78;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .exercise-box {
+            background: #2d2d30;
+            border-left: 4px solid #007acc;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .exercise-title {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .exercise-description {
+            color: #cccccc;
+            margin-bottom: 10px;
+        }
+
+        .exercise-hint {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            color: #dcdcaa;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background: #4ec9b0;
+            color: #000;
+        }
+
+        .toast-error {
+            background: #f44747;
+        }
+
+        .toast-info {
+            background: #007acc;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .content-body {
+                flex-direction: column;
+            }
+            
+            .theory-panel,
+            .code-panel {
+                width: 100%;
+            }
+            
+            .terminal-container {
+                height: 150px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="sidebar">
+    <div class="sidebar-header">
+     <h1 class="sidebar-title">Cours Interactif Langage C</h1>
+     <p class="sidebar-subtitle">Professeur C</p>
+    </div>
+    <div class="lessons-list" id="lessonsList"><!-- Les leçons seront générées dynamiquement -->
+    </div>
+   </div>
+   <div class="main-content">
+    <div class="content-header">
+     <h2 class="lesson-title" id="currentLessonTitle">Sélectionnez une leçon</h2>
+     <div class="lesson-progress"><span id="progressText">0/20</span>
+      <div class="progress-bar">
+       <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+     </div>
+    </div>
+    <div class="content-body">
+     <div class="theory-panel">
+      <div class="theory-content" id="theoryContent">
+       <h2>🎯 Bienvenue dans l'apprentissage du C !</h2>
+       <p>Sélectionnez une leçon dans le menu de gauche pour commencer votre apprentissage du langage C.</p>
+       <h3>📚 Comment utiliser ce cours :</h3>
+       <ol>
+        <li><strong>Choisissez une leçon</strong> dans le menu de gauche</li>
+        <li><strong>Lisez la théorie</strong> dans ce panneau</li>
+        <li><strong>Pratiquez le code</strong> dans l'éditeur à droite</li>
+        <li><strong>Testez votre code</strong> avec le bouton "Exécuter"</li>
+        <li><strong>Validez l'exercice</strong> quand vous avez terminé</li>
+       </ol>
+       <div class="exercise-box">
+        <div class="exercise-title">
+         💡 Astuce
+        </div>
+        <div class="exercise-description">
+         Ce cours fonctionne entièrement dans votre navigateur ! Votre progression est sauvegardée automatiquement.
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="code-panel">
+      <div class="code-editor-container">
+       <div class="editor-header"><span class="editor-title">Éditeur C - main.c</span>
+        <div class="editor-actions"><button class="btn btn-secondary" onclick="resetCode()">Reset</button> <button class="btn btn-primary" onclick="runCode()">Voir la correction</button> <button class="btn btn-success" onclick="validateExercise()">Valider</button>
+        </div>
+       </div><textarea class="code-editor" id="codeEditor" placeholder="// Écrivez votre code C ici...
+#include <stdio.h>
+
+int main() {
+    printf(\" hello, world!\\n\); return 0; }></textarea>
+      </div>
+      <div class="terminal-container">
+       <div class="terminal-header"><span class="terminal-title">Terminal de Sortie</span> <button class="btn btn-secondary" onclick="clearTerminal()">Effacer</button>
+       </div>
+       <div class="terminal-output" id="terminalOutput">
+        <div class="output-line output-info">
+         Terminal prêt. Cliquez sur "Voir la correction" pour afficher l'aide et la solution.
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+        // Données du cours - Version complète avec toutes les leçons
+        const courseData = {
+            "🚀 Fondamentaux": [
+                {
+                    id: "intro",
+                    title: "Introduction au C",
+                    theory: `
+                        <h2>Introduction au Langage C</h2>
+                        <p>Le langage C est un langage de programmation impératif créé en 1972 par Dennis Ritchie. Il est considéré comme la base de nombreux langages modernes.</p>
+                        
+                        <h3>Pourquoi apprendre le C ?</h3>
+                        <ul>
+                            <li><strong>Performance</strong> : Code très rapide et efficace</li>
+                            <li><strong>Contrôle</strong> : Accès direct à la mémoire et au matériel</li>
+                            <li><strong>Portabilité</strong> : Fonctionne sur tous les systèmes</li>
+                            <li><strong>Fondation</strong> : Base pour C++, Java, C#, etc.</li>
+                        </ul>
+
+                        <h3>Structure d'un programme C</h3>
+                        <div class="code-example">
+                            <pre>#include &lt;stdio.h&gt;  // Inclusion de bibliothèque
+
+int main() {           // Fonction principale
+    printf("Hello, World!\\n");  // Affichage
+    return 0;          // Retour de succès
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 1 : Premier Programme</div>
+                            <div class="exercise-description">
+                                Modifiez le programme pour afficher votre nom au lieu de "World".
+                            </div>
+                            <div class="exercise-hint">
+                                💡 Astuce : Remplacez "World" par votre nom entre les guillemets.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    printf("Hello, World!\\n");
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('printf') && code.includes('main') && !code.includes('World');
+                    }
+                    ,
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Tout programme C a une fonction <code>main()</code>.</li>
+                            <li><code>#include &lt;stdio.h&gt;</code> est nécessaire pour utiliser <code>printf()</code>.</li>
+                            <li><code>printf()</code> est la fonction standard pour afficher du texte.</li>
+                            <li>Chaque instruction se termine par un point-virgule <code>;</code>.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    // Remplacer "World" par son nom est la solution !
+    printf("Hello, Gemini!\\n");
+    return 0;
+}`
+                },
+                {
+                    id: "variables",
+                    title: "Variables et Types",
+                    theory: `
+                        <h2>Variables et Types de Données</h2>
+                        <p>En C, chaque variable doit être déclarée avec un type spécifique avant d'être utilisée.</p>
+                        
+                        <h3>Types de base</h3>
+                        <ul>
+                            <li><span class="highlight">int</span> : Nombres entiers (-2147483648 à 2147483647)</li>
+                            <li><span class="highlight">float</span> : Nombres décimaux (précision simple)</li>
+                            <li><span class="highlight">double</span> : Nombres décimaux (double précision)</li>
+                            <li><span class="highlight">char</span> : Caractères ('A', 'b', '1')</li>
+                        </ul>
+
+                        <h3>Déclaration et initialisation</h3>
+                        <div class="code-example">
+                            <pre>int age;           // Déclaration
+age = 25;          // Assignation
+
+int nombre = 42;   // Déclaration + initialisation
+float prix = 19.99;
+char lettre = 'A';
+double pi = 3.14159;</pre>
+                        </div>
+
+                        <h3>Affichage avec printf</h3>
+                        <div class="code-example">
+                            <pre>printf("Entier: %d\\n", nombre);
+printf("Décimal: %.2f\\n", prix);
+printf("Caractère: %c\\n", lettre);</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 2 : Déclaration de Variables</div>
+                            <div class="exercise-description">
+                                Créez des variables pour stocker votre âge, votre taille (en mètres) et la première lettre de votre prénom. Affichez-les avec printf.
+                            </div>
+                            <div class="exercise-hint">
+                                💡 Utilisez %d pour int, %.2f pour float/double, %c pour char
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    // Déclarez vos variables ici
+    
+    // Affichez-les ici
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('int') && code.includes('float') && code.includes('char') && code.includes('printf');
+                    }
+                    ,
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Déclarez toujours une variable avec son type avant de l'utiliser (<code>int</code>, <code>float</code>, <code>char</code>).</li>
+                            <li>Utilisez les bons spécificateurs de format dans <code>printf</code> : <code>%d</code> pour <code>int</code>, <code>%f</code> pour <code>float</code>, <code>%c</code> pour <code>char</code>.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    int age = 30;
+    float taille = 1.80;
+    char initiale = 'G';
+    
+    printf("Age: %d ans\\n", age);
+    printf("Taille: %.2f m\\n", taille);
+    printf("Initiale: %c\\n", initiale);
+    
+    return 0;
+}`
+                },
+                {
+                    id: "operations",
+                    title: "Opérations Simples",
+                    theory: `
+                        <h2>Opérations Arithmétiques Simples</h2>
+                        <p>Le C supporte les opérations arithmétiques de base.</p>
+                        <h3>Opérateurs</h3>
+                        <ul><li><span class="highlight">+</span> : Addition</li><li><span class="highlight">-</span> : Soustraction</li><li><span class="highlight">*</span> : Multiplication</li><li><span class="highlight">/</span> : Division</li><li><span class="highlight">%</span> : Modulo (reste de la division entière)</li></ul>
+                        <div class="exercise-box"><div class="exercise-title">🎯 Exercice 3 : Calcul de Somme</div><div class="exercise-description">Déclarez deux entiers, calculez leur somme et affichez le résultat.</div></div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    int a = 10;
+    int b = 5;
+    // Calculez la somme et affichez-la
+    return 0;
+}`,
+                    validation: (code) => code.includes('+') && code.includes('printf') && code.includes('int'),
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Les opérateurs arithmétiques (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>) fonctionnent comme en mathématiques.</li>
+                            <li>Vous pouvez stocker le résultat d'une opération dans une nouvelle variable.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    int a = 10;
+    int b = 5;
+    int somme = a + b;
+    printf("La somme de %d et %d est %d\\n", a, b, somme);
+    return 0;
+}`
+                }
+            ],
+            "🔄 Structures de Contrôle": [
+                {
+                    id: "conditions",
+                    title: "Conditions (if/else)",
+                    theory: `
+                        <h2>Structures Conditionnelles</h2>
+                        <p>Les conditions permettent d'exécuter du code selon certains critères.</p>
+                        
+                        <h3>Syntaxe de base</h3>
+                        <div class="code-example">
+                            <pre>if (condition) {
+    // Code si vrai
+} else if (autre_condition) {
+    // Code si autre condition vraie
+} else {
+    // Code si toutes conditions fausses
+}</pre>
+                        </div>
+
+                        <h3>Opérateurs de comparaison</h3>
+                        <ul>
+                            <li><span class="highlight">==</span> : Égal à</li>
+                            <li><span class="highlight">!=</span> : Différent de</li>
+                            <li><span class="highlight">&lt;</span> : Inférieur à</li>
+                            <li><span class="highlight">&gt;</span> : Supérieur à</li>
+                            <li><span class="highlight">&lt;=</span> : Inférieur ou égal</li>
+                            <li><span class="highlight">&gt;=</span> : Supérieur ou égal</li>
+                        </ul>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 3 : Vérification d'Âge</div>
+                            <div class="exercise-description">
+                                Créez un programme qui vérifie si une personne est majeure (18 ans ou plus) et affiche un message approprié.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    int age = 20; // Modifiez cette valeur pour tester
+    
+    // Ajoutez votre condition ici
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('if') && code.includes('>=') && code.includes('18');
+                    }, // Note: This validation is now for Exercice 4 due to new lesson
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>La structure <code>if-else if-else</code> permet de créer des chemins logiques.</li>
+                            <li>Utilisez les opérateurs de comparaison (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;=</code>, etc.) pour créer des conditions.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    int age = 20;
+    if (age >= 18) {
+        printf("Vous etes majeur.\\n");
+    } else {
+        printf("Vous etes mineur.\\n");
+    }
+    return 0;
+}`
+                },
+                {
+                    id: "boucles",
+                    title: "Boucles (for/while)",
+                    theory: `
+                        <h2>Structures de Répétition</h2>
+                        <p>Les boucles permettent de répéter du code plusieurs fois.</p>
+                        
+                        <h3>Boucle for</h3>
+                        <div class="code-example">
+                            <pre>for (initialisation; condition; incrément) {
+    // Code à répéter
+}
+
+// Exemple : compter de 1 à 10
+for (int i = 1; i <= 10; i++) {
+    printf("%d ", i);
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 4 : Table de Multiplication</div>
+                            <div class="exercise-description">
+                                Créez un programme qui affiche la table de multiplication de 7 (de 7×1 à 7×10).
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    // Créez votre boucle ici
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('for') && code.includes('7') && code.includes('*');
+                    }, // Note: This validation is now for Exercice 5
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>La boucle <code>for</code> est idéale pour répéter une action un nombre de fois connu.</li>
+                            <li>Elle se compose de trois parties : initialisation, condition, et incrémentation.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    for (int i = 1; i <= 10; i++) {
+        printf("7 x %d = %d\\n", i, 7 * i);
+    }
+    return 0;
+}`
+                }
+            ],
+            "⚙️ Fonctions": [
+                {
+                    id: "fonctions-base",
+                    title: "Création de Fonctions",
+                    theory: `
+                        <h2>Fonctions en C</h2>
+                        <p>Les fonctions permettent de diviser le code en blocs réutilisables.</p>
+                        
+                        <h3>Syntaxe d'une fonction</h3>
+                        <div class="code-example">
+                            <pre>type_retour nom_fonction(paramètres) {
+    // Corps de la fonction
+    return valeur; // Si type_retour != void
+}</pre>
+                        </div>
+
+                        <h3>Exemple complet</h3>
+                        <div class="code-example">
+                            <pre>// Fonction qui additionne deux nombres
+int additionner(int a, int b) {
+    int resultat = a + b;
+    return resultat;
+}
+
+// Fonction sans retour
+void afficher_message() {
+    printf("Bonjour depuis la fonction!\\n");
+}
+
+int main() {
+    int somme = additionner(5, 3);
+    printf("5 + 3 = %d\\n", somme);
+    
+    afficher_message();
+    return 0;
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 5 : Calculatrice Simple</div>
+                            <div class="exercise-description">
+                                Créez une fonction qui additionne deux nombres et testez-la dans main().
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+// Créez votre fonction ici
+
+int main() {
+    // Testez votre fonction ici
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('int') && code.includes('return') && code.includes('(');
+                    }, // Note: This validation is now for Exercice 6
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Les fonctions permettent de découper le code en blocs logiques et réutilisables.</li>
+                            <li>Une fonction a un type de retour, un nom, des paramètres, et un corps.</li>
+                            <li>Le mot-clé <code>return</code> renvoie une valeur depuis la fonction.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int additionner(int a, int b) {
+    return a + b;
+}
+int main() {
+    int resultat = additionner(12, 5);
+    printf("Le resultat est : %d\\n", resultat);
+    return 0;
+}`
+                },
+                {
+                    id: "fonctions-avancees",
+                    title: "Fonctions Avancées",
+                    theory: `
+                        <h2>Fonctions Avancées</h2>
+                        <p>Approfondissons les concepts avancés des fonctions en C.</p>
+                        
+                        <h3>Passage par valeur vs par référence</h3>
+                        <div class="code-example">
+                            <pre>// Passage par valeur (copie)
+void modifier_valeur(int x) {
+    x = 100; // Ne modifie que la copie
+}
+
+// Passage par référence (pointeur)
+void modifier_reference(int *x) {
+    *x = 100; // Modifie la variable originale
+}
+
+int main() {
+    int nombre = 5;
+    
+    modifier_valeur(nombre);
+    printf("Après passage par valeur: %d\\n", nombre); // 5
+    
+    modifier_reference(&nombre);
+    printf("Après passage par référence: %d\\n", nombre); // 100
+    
+    return 0;
+}</pre>
+                        </div>
+
+                        <h3>Fonctions récursives</h3>
+                        <div class="code-example">
+                            <pre>// Calcul de factorielle (récursif)
+int factorielle(int n) {
+    if (n <= 1) {
+        return 1; // Cas de base
+    }
+    return n * factorielle(n - 1); // Appel récursif
+}
+
+// Suite de Fibonacci
+int fibonacci(int n) {
+    if (n <= 1) {
+        return n;
+    }
+    return fibonacci(n-1) + fibonacci(n-2);
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 6 : Fonction Récursive</div>
+                            <div class="exercise-description">
+                                Créez une fonction récursive qui calcule la puissance d'un nombre (x^n).
+                            </div>
+                            <div class="exercise-hint">
+                                💡 Cas de base : x^0 = 1, Récursion : x^n = x * x^(n-1)
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+// Créez votre fonction puissance ici
+
+int main() {
+    int base = 2, exposant = 5;
+    
+    // Testez votre fonction
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('puissance') && code.includes('return') && 
+                               (code.includes('puissance(') || code.includes('recursif'));
+                    }, // Note: This validation is now for Exercice 7
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Une fonction récursive est une fonction qui s'appelle elle-même.</li>
+                            <li>Elle doit avoir un "cas de base" pour arrêter la récursion.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int puissance(int base, int exposant) {
+    if (exposant == 0) return 1; // Cas de base
+    return base * puissance(base, exposant - 1); // Appel récursif
+}
+int main() {
+    printf("2^5 = %d\\n", puissance(2, 5));
+    return 0;
+}`
+                },
+                {
+                    id: "prototypes",
+                    title: "Prototypes et Portée",
+                    theory: `
+                        <h2>Prototypes et Portée des Variables</h2>
+                        <p>Les prototypes permettent de déclarer les fonctions avant de les définir.</p>
+                        
+                        <h3>Prototypes de fonctions</h3>
+                        <div class="code-example">
+                            <pre>// Déclarations (prototypes)
+int multiplier(int x, int y);
+void afficher_resultat(int resultat);
+
+int main() {
+                                int resultat = multiplier(4, 6);
+    afficher_resultat(resultat);
+    return 0;
+}
+
+// Définitions
+int multiplier(int x, int y) {
+    return x * y;
+}
+
+void afficher_resultat(int resultat) {
+    printf("Le résultat est: %d\\n", resultat);
+}</pre>
+                        </div>
+
+                        <h3>Variables locales et globales</h3>
+                        <div class="code-example">
+                            <pre>int compteur_global = 0; // Variable globale
+
+void incrementer() {
+    int local = 10; // Variable locale
+    compteur_global++; // Accès à la variable globale
+    printf("Local: %d, Global: %d\\n", local, compteur_global);
+}
+
+int main() {
+    incrementer(); // Local: 10, Global: 1
+    incrementer(); // Local: 10, Global: 2
+    return 0;
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 7 : Mini Calculatrice</div>
+                            <div class="exercise-description">
+                                Créez 4 fonctions (addition, soustraction, multiplication, division) avec leurs prototypes.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+// Déclarez vos prototypes ici
+
+int main() {
+    int a = 10, b = 3;
+    
+    // Testez toutes vos fonctions
+    
+    return 0;
+}
+
+// Définissez vos fonctions ici`,
+                    validation: (code) => {
+                        return code.includes('addition') && code.includes('soustraction') && 
+                               code.includes('multiplication') && code.includes('division');
+                    },
+                    // Note: This validation is now for Exercice 8
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Un prototype déclare une fonction avant sa définition, permettant de l'utiliser n'importe où dans le fichier.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int addition(int a, int b); // Prototype
+
+int main() {
+    printf("Somme : %d\\n", addition(10, 5));
+    return 0;
+}
+int addition(int a, int b) { // Définition
+    return a + b;
+}`
+                }
+            ],
+            "📊 Tableaux": [
+                {
+                    id: "tableaux",
+                    title: "Tableaux en C",
+                    theory: `
+                        <h2>Tableaux en C</h2>
+                        <p>Les tableaux permettent de stocker plusieurs valeurs du même type.</p>
+                        
+                        <h3>Déclaration et initialisation</h3>
+                        <div class="code-example">
+                            <pre>// Déclaration avec taille fixe
+int nombres[5];
+
+// Initialisation lors de la déclaration
+int ages[4] = {25, 30, 22, 28};
+
+// Taille automatique
+int scores[] = {85, 92, 78, 96, 88};
+
+// Initialisation partielle
+int valeurs[10] = {1, 2, 3}; // Les autres = 0</pre>
+                        </div>
+
+                        <h3>Accès aux éléments</h3>
+                        <div class="code-example">
+                            <pre>int tableau[5] = {10, 20, 30, 40, 50};
+
+// Lecture
+printf("Premier élément: %d\\n", tableau[0]);
+printf("Dernier élément: %d\\n", tableau[4]);
+
+// Modification
+tableau[2] = 35;
+
+// Parcours avec boucle
+for (int i = 0; i < 5; i++) {
+    printf("Element %d: %d\\n", i, tableau[i]);
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 8 : Moyenne de Notes</div>
+                            <div class="exercise-description">
+                                Créez un tableau de 5 notes et calculez leur moyenne.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+int main() {
+    int notes[5] = {85, 92, 78, 96, 88};
+    
+    // Calculez la moyenne
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('[') && code.includes('for') && code.includes('moyenne');
+                    }, // Note: This validation is now for Exercice 9
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Un tableau stocke une collection d'éléments du même type.</li>
+                            <li>On accède aux éléments avec un index, qui commence à 0 (<code>tableau[0]</code>).</li>
+                            <li>Les boucles <code>for</code> sont parfaites pour parcourir les tableaux.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    int notes[5] = {85, 92, 78, 96, 88};
+    int somme = 0;
+    for(int i=0; i<5; i++) { somme += notes[i]; }
+    float moyenne = (float)somme / 5.0;
+    printf("La moyenne est : %.2f\\n", moyenne);
+    return 0;
+}`
+                },
+                {
+                    id: "tableaux-fonctions",
+                    title: "Tableaux et Fonctions",
+                    theory: `
+                        <h2>Tableaux et Fonctions</h2>
+                        <p>Les tableaux peuvent être passés aux fonctions pour traitement.</p>
+                        
+                        <h3>Passage de tableaux aux fonctions</h3>
+                        <div class="code-example">
+                            <pre>void afficher_tableau(int tab[], int taille) {
+    for (int i = 0; i < taille; i++) {
+        printf("%d ", tab[i]);
+    }
+    printf("\\n");
+}
+
+int somme_tableau(int tab[], int taille) {
+    int somme = 0;
+    for (int i = 0; i < taille; i++) {
+        somme += tab[i];
+    }
+    return somme;
+}
+
+int main() {
+    int nombres[] = {1, 2, 3, 4, 5};
+    int taille = 5;
+    
+    afficher_tableau(nombres, taille);
+    int total = somme_tableau(nombres, taille);
+    printf("Somme: %d\\n", total);
+    
+    return 0;
+}</pre>
+                        </div>
+
+                        <h3>Recherche dans un tableau</h3>
+                        <div class="code-example">
+                            <pre>int rechercher(int tab[], int taille, int valeur) {
+    for (int i = 0; i < taille; i++) {
+        if (tab[i] == valeur) {
+            return i; // Retourne l'index
+        }
+    }
+    return -1; // Non trouvé
+}
+
+int trouver_maximum(int tab[], int taille) {
+    int max = tab[0];
+    for (int i = 1; i < taille; i++) {
+        if (tab[i] > max) {
+            max = tab[i];
+        }
+    }
+    return max;
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 9 : Statistiques de Tableau</div>
+                            <div class="exercise-description">
+                                Créez des fonctions pour calculer la moyenne, le minimum et le maximum d'un tableau.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+// Créez vos fonctions ici
+
+int main() {
+    int notes[] = {85, 92, 78, 96, 88, 73, 91};
+    int taille = 7;
+    
+    // Testez vos fonctions
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('moyenne') && code.includes('minimum') && code.includes('maximum');
+                    }, // Note: This validation is now for Exercice 10
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>On peut passer un tableau à une fonction pour le traiter.</li>
+                            <li>Il faut aussi passer la taille du tableau en paramètre.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+float moyenne(int tab[], int taille) {
+    int somme = 0;
+    for(int i=0; i<taille; i++) { somme += tab[i]; }
+    return (float)somme / taille;
+}
+int main() {
+    int notes[] = {85, 92, 78, 96, 88, 73, 91};
+    printf("Moyenne : %.2f\\n", moyenne(notes, 7));
+    return 0;
+}`
+                },
+                {
+                    id: "chaines",
+                    title: "Chaînes de Caractères",
+                    theory: `
+                        <h2>Chaînes de Caractères</h2>
+                        <p>En C, les chaînes sont des tableaux de caractères terminés par '\\0'.</p>
+                        
+                        <h3>Déclaration et initialisation</h3>
+                        <div class="code-example">
+                            <pre>// Différentes façons de déclarer une chaîne
+char nom1[20] = "Alice";
+char nom2[] = "Bob";
+char nom3[10];
+
+// Caractère par caractère
+char salut[6] = {'H', 'e', 'l', 'l', 'o', '\\0'};
+
+// Avec scanf (attention aux espaces)
+printf("Entrez votre nom: ");
+scanf("%s", nom3); // Pas de & pour les chaînes</pre>
+                        </div>
+
+                        <h3>Fonctions de manipulation</h3>
+                        <div class="code-example">
+                            <pre>#include &lt;string.h&gt;
+
+char str1[50] = "Bonjour";
+char str2[50] = "Monde";
+
+// Longueur
+int longueur = strlen(str1);
+
+// Copie
+strcpy(str1, "Salut");
+
+// Concaténation
+strcat(str1, " ");
+strcat(str1, str2); // str1 = "Salut Monde"
+
+// Comparaison
+if (strcmp(str1, str2) == 0) {
+    printf("Chaînes identiques\\n");
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 10 : Analyseur de Texte</div>
+                            <div class="exercise-description">
+                                Créez un programme qui compte les voyelles et consonnes dans une chaîne.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char texte[] = "Programmation en C";
+    
+    // Comptez voyelles et consonnes
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('voyelles') && code.includes('consonnes') && code.includes('for');
+                    }, // Note: This validation is now for Exercice 11
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Une chaîne de caractères est un tableau de <code>char</code> qui se termine par le caractère nul <code>'\\0'</code>.</li>
+                            <li>La bibliothèque <code>&lt;string.h&gt;</code> contient des fonctions utiles (<code>strlen</code>, <code>strcpy</code>, etc.).</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main() {
+    char texte[] = "Programmation en C";
+    int voyelles = 0;
+    for(int i=0; i < strlen(texte); i++) {
+        char c = tolower(texte[i]);
+        if(c=='a' || c=='e' || c=='i' || c=='o' || c=='u' || c=='y') {
+            voyelles++;
+        }
+    }
+    printf("Il y a %d voyelles.\\n", voyelles);
+    return 0;
+}`
+                }
+            ],
+            "🎯 Pointeurs": [
+                {
+                    id: "pointeurs-base",
+                    title: "Introduction aux Pointeurs",
+                    theory: `
+                        <h2>Pointeurs en C</h2>
+                        <p>Les pointeurs sont des variables qui stockent l'adresse mémoire d'autres variables.</p>
+                        
+                        <h3>Déclaration et utilisation</h3>
+                        <div class="code-example">
+                            <pre>int nombre = 42;
+int *pointeur;        // Déclaration d'un pointeur vers int
+
+pointeur = &nombre;   // & = adresse de 'nombre'
+
+printf("Valeur de nombre: %d\\n", nombre);
+printf("Adresse de nombre: %p\\n", &nombre);
+printf("Valeur du pointeur: %p\\n", pointeur);
+printf("Valeur pointée: %d\\n", *pointeur); // * = déréférencement</pre>
+                        </div>
+
+                        <h3>Opérateurs des pointeurs</h3>
+                        <div class="code-example">
+                            <pre>int x = 10;
+int *ptr = &x;
+
+// & : opérateur d'adresse
+printf("Adresse de x: %p\\n", &x);
+
+// * : opérateur de déréférencement
+printf("Valeur pointée: %d\\n", *ptr);
+
+// Modification via pointeur
+*ptr = 20;
+printf("Nouvelle valeur de x: %d\\n", x); // x = 20</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 11 : Manipulation par Pointeurs</div>
+                            <div class="exercise-description">
+                                Créez une fonction qui double la valeur d'une variable en utilisant un pointeur.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+// Créez votre fonction doubler ici
+
+int main() {
+    int nombre = 15;
+    
+    printf("Avant: %d\\n", nombre);
+    // Appelez votre fonction
+    printf("Après: %d\\n", nombre);
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('doubler') && code.includes('*') && code.includes('&');
+                    }, // Note: This validation is now for Exercice 12
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Un pointeur est une variable qui contient l'adresse mémoire d'une autre variable.</li>
+                            <li>L'opérateur <code>&</code> donne l'adresse d'une variable.</li>
+                            <li>L'opérateur <code>*</code> (déréférencement) donne la valeur à l'adresse pointée.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+void doubler(int *ptr_nombre) {
+    *ptr_nombre = *ptr_nombre * 2;
+}
+int main() {
+    int nombre = 15;
+    printf("Avant: %d\\n", nombre);
+    doubler(&nombre);
+    printf("Après: %d\\n", nombre);
+    return 0;
+}`
+                },
+                {
+                    id: "pointeurs-tableaux",
+                    title: "Pointeurs et Tableaux",
+                    theory: `
+                        <h2>Pointeurs et Tableaux</h2>
+                        <p>En C, les tableaux et pointeurs sont étroitement liés.</p>
+                        
+                        <h3>Relation tableau-pointeur</h3>
+                        <div class="code-example">
+                            <pre>int tableau[5] = {10, 20, 30, 40, 50};
+int *ptr = tableau; // ou &tableau[0]
+
+// Ces expressions sont équivalentes:
+printf("%d\\n", tableau[0]);  // 10
+printf("%d\\n", *ptr);        // 10
+printf("%d\\n", *(ptr + 0));  // 10
+
+printf("%d\\n", tableau[2]);  // 30
+printf("%d\\n", *(ptr + 2));  // 30</pre>
+                        </div>
+
+                        <h3>Arithmétique des pointeurs</h3>
+                        <div class="code-example">
+                            <pre>int arr[] = {1, 2, 3, 4, 5};
+int *p = arr;
+
+printf("p pointe vers: %d\\n", *p);     // 1
+p++;  // Avance au prochain élément
+printf("p pointe vers: %d\\n", *p);     // 2
+
+p += 2; // Avance de 2 éléments
+printf("p pointe vers: %d\\n", *p);     // 4
+
+// Parcours avec pointeur
+for (int *ptr = arr; ptr < arr + 5; ptr++) {
+    printf("%d ", *ptr);
+}</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 12 : Inversion de Tableau</div>
+                            <div class="exercise-description">
+                                Créez une fonction qui inverse un tableau en utilisant des pointeurs.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+
+void inverser(int *arr, int taille) {
+    // Implémentez l'inversion ici
+}
+
+void afficher(int *arr, int taille) {
+    for (int i = 0; i < taille; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\\n");
+}
+
+int main() {
+    int tableau[] = {1, 2, 3, 4, 5, 6};
+    int taille = 6;
+    
+    printf("Avant: ");
+    afficher(tableau, taille);
+    
+    inverser(tableau, taille);
+    
+    printf("Après: ");
+    afficher(tableau, taille);
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('inverser') && code.includes('*') && code.includes('while');
+                    }, // Note: This validation is now for Exercice 13
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Le nom d'un tableau est un pointeur vers son premier élément.</li>
+                            <li>On peut parcourir un tableau en incrémentant un pointeur.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+void inverser(int *arr, int taille) {
+    int *debut = arr;
+    int *fin = arr + taille - 1;
+    while (debut < fin) {
+        int temp = *debut;
+        *debut = *fin;
+        *fin = temp;
+        debut++;
+        fin--;
+    }
+}`
+                },
+                {
+                    id: "allocation-memoire",
+                    title: "Allocation Dynamique",
+                    theory: `
+                        <h2>Allocation Dynamique de Mémoire</h2>
+                        <p>L'allocation dynamique permet de créer des variables pendant l'exécution.</p>
+                        
+                        <h3>Fonctions malloc et free</h3>
+                        <div class="code-example">
+                            <pre>#include &lt;stdlib.h&gt;
+
+int main() {
+    int taille;
+    printf("Combien d'entiers? ");
+    scanf("%d", &taille);
+    
+    // Allocation dynamique
+    int *tableau = malloc(taille * sizeof(int));
+    
+    if (tableau == NULL) {
+        printf("Erreur d'allocation\\n");
+        return 1;
+    }
+    
+    // Utilisation du tableau
+    for (int i = 0; i < taille; i++) {
+        tableau[i] = i * 2;
+        printf("%d ", tableau[i]);
+    }
+    
+    // Libération de la mémoire
+    free(tableau);
+    tableau = NULL; // Bonne pratique
+    
+    return 0;
+}</pre>
+                        </div>
+
+                        <h3>Autres fonctions d'allocation</h3>
+                        <div class="code-example">
+                            <pre>// calloc - initialise à zéro
+int *tab1 = calloc(10, sizeof(int));
+
+// realloc - redimensionne
+tab1 = realloc(tab1, 20 * sizeof(int));
+
+// Toujours vérifier les allocations
+if (tab1 == NULL) {
+    printf("Échec de l'allocation\\n");
+    exit(1);
+}
+
+// N'oubliez jamais de libérer
+free(tab1);</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 13 : Tableau Dynamique</div>
+                            <div class="exercise-description">
+                                Créez un programme qui demande la taille d'un tableau, l'alloue dynamiquement et calcule la somme.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int taille;
+    
+    // Demandez la taille
+    // Allouez le tableau
+    // Remplissez et calculez la somme
+    // Libérez la mémoire
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('malloc') && code.includes('free') && code.includes('sizeof');
+                    }, // Note: This validation is now for Exercice 14
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li><code>malloc()</code> permet d'allouer de la mémoire dynamiquement pendant l'exécution.</li>
+                            <li>Il faut toujours libérer la mémoire allouée avec <code>free()</code> pour éviter les fuites de mémoire.</li>
+                            <li><code>sizeof()</code> est utilisé pour connaître la taille en octets d'un type de données.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *tableau = malloc(5 * sizeof(int));
+    if (tableau != NULL) {
+        printf("Allocation reussie !\\n");
+        free(tableau);
+    }
+    return 0;
+}`
+                }
+            ],
+            "🏗️ Structures": [
+                {
+                    id: "structures-base",
+                    title: "Structures en C",
+                    theory: `
+                        <h2>Structures en C</h2>
+                        <p>Les structures permettent de regrouper des variables de types différents.</p>
+                        
+                        <h3>Définition d'une structure</h3>
+                        <div class="code-example">
+                            <pre>// Définition de la structure
+struct Personne {
+    char nom[50];
+    int age;
+    float taille;
+};
+
+// Déclaration de variables
+struct Personne personne1;
+struct Personne personne2 = {"Alice", 25, 1.65};</pre>
+                        </div>
+
+                        <h3>Accès aux membres</h3>
+                        <div class="code-example">
+                            <pre>struct Personne p;
+
+// Assignation
+strcpy(p.nom, "Bob");
+p.age = 30;
+p.taille = 1.80;
+
+// Lecture
+printf("Nom: %s\\n", p.nom);
+printf("Age: %d ans\\n", p.age);
+printf("Taille: %.2f m\\n", p.taille);</pre>
+                        </div>
+
+                        <h3>Typedef pour simplifier</h3>
+                        <div class="code-example">
+                            <pre>typedef struct {
+    int x;
+    int y;
+} Point;
+
+// Plus besoin du mot "struct"
+Point p1 = {10, 20};
+Point p2;
+p2.x = 5;
+p2.y = 15;</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 14 : Gestion d'Étudiants</div>
+                            <div class="exercise-description">
+                                Créez une structure Etudiant avec nom, âge et moyenne. Créez et affichez un étudiant.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+#include <string.h>
+
+// Définissez votre structure ici
+
+int main() {
+    // Créez et manipulez des étudiants
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('struct') && code.includes('typedef') && 
+                               code.includes('nom') && code.includes('age'); // Note: This validation is now for Exercice 15
+                    },
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>Une <code>struct</code> permet de créer un type de données personnalisé regroupant plusieurs variables.</li>
+                            <li><code>typedef</code> permet de donner un alias plus simple à un type complexe comme une structure.</li>
+                            <li>On accède aux membres d'une structure avec l'opérateur point (<code>.</code>).</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char nom[50];
+    int age;
+    float moyenne;
+} Etudiant;
+
+int main() {
+    Etudiant etu1;
+    strcpy(etu1.nom, "John Doe");
+    etu1.age = 20;
+    etu1.moyenne = 14.5;
+    printf("Etudiant: %s, %d ans, %.1f/20\\n", etu1.nom, etu1.age, etu1.moyenne);
+    return 0;
+}`
+                }
+            ],
+            "📁 Fichiers": [
+                {
+                    id: "fichiers-base",
+                    title: "Gestion de Fichiers",
+                    theory: `
+                        <h2>Gestion de Fichiers en C</h2>
+                        <p>Le C permet de lire et écrire dans des fichiers sur le disque.</p>
+                        
+                        <h3>Ouverture et fermeture</h3>
+                        <div class="code-example">
+                            <pre>FILE *fichier;
+
+// Ouverture en écriture
+fichier = fopen("donnees.txt", "w");
+if (fichier == NULL) {
+    printf("Erreur d'ouverture\\n");
+    return 1;
+}
+
+// Écriture
+fprintf(fichier, "Hello, File!\\n");
+fprintf(fichier, "Nombre: %d\\n", 42);
+
+// Fermeture
+fclose(fichier);</pre>
+                        </div>
+
+                        <h3>Modes d'ouverture</h3>
+                        <div class="code-example">
+                            <pre>// "r" - lecture seule
+// "w" - écriture (écrase le contenu)
+// "a" - ajout à la fin
+// "r+" - lecture/écriture
+// "w+" - lecture/écriture (écrase)
+// "a+" - lecture/ajout
+
+FILE *f1 = fopen("lecture.txt", "r");
+FILE *f2 = fopen("ecriture.txt", "w");
+FILE *f3 = fopen("ajout.txt", "a");</pre>
+                        </div>
+
+                        <h3>Lecture de fichier</h3>
+                        <div class="code-example">
+                            <pre>FILE *fichier = fopen("donnees.txt", "r");
+char ligne[100];
+int nombre;
+
+// Lecture ligne par ligne
+while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
+    printf("Lu: %s", ligne);
+}
+
+// Lecture formatée
+rewind(fichier); // Retour au début
+fscanf(fichier, "%d", &nombre);
+
+fclose(fichier);</pre>
+                        </div>
+
+                        <div class="exercise-box">
+                            <div class="exercise-title">🎯 Exercice 15 : Carnet d'Adresses</div>
+                            <div class="exercise-description">
+                                Créez un programme qui sauvegarde et charge des noms dans un fichier.
+                            </div>
+                        </div>
+                    `,
+                    initialCode: `#include <stdio.h>
+#include <string.h>
+
+int main() {
+    // Créez un fichier et écrivez des noms
+    // Puis relisez et affichez le contenu
+    
+    return 0;
+}`,
+                    validation: (code) => {
+                        return code.includes('fopen') && code.includes('fclose') && 
+                               (code.includes('fprintf') || code.includes('fgets')); // Note: This validation is now for Exercice 16
+                    },
+                    takeaways: `
+                        <p><strong>Points clés à retenir :</strong></p>
+                        <ul>
+                            <li>On utilise un pointeur de type <code>FILE*</code> pour manipuler les fichiers.</li>
+                            <li><code>fopen()</code> ouvre un fichier avec un mode spécifique ('r', 'w', 'a').</li>
+                            <li>Il faut toujours fermer un fichier avec <code>fclose()</code>.</li>
+                        </ul>
+                    `,
+                    solution: `#include <stdio.h>
+
+int main() {
+    FILE *f = fopen("test.txt", "w");
+    fprintf(f, "Ceci est un test.\\n");
+    fclose(f);
+    printf("Fichier 'test.txt' cree.\\n");
+    return 0;
+}`
+                }
+            ]
+        };
+
+        // Variables globales
+        let currentLesson = null;
+        let completedLessons = new Set();
+        let collapsedCategories = new Set();
+        let userCodeCache = {}; // Cache pour le code de l'utilisateur
+
+        // Initialisation
+        async function init() {
+            const currentUser = localStorage.getItem('currentUser');
+
+            // Charger la progression depuis le backend (Google Script)
+            if (currentUser && SCRIPT_URL !== "VOTRE_URL_GOOGLE_APPS_SCRIPT_ICI") {
+                const response = await fetch(`${SCRIPT_URL}?userId=${currentUser}`);
+                if (!response.ok) throw new Error('Erreur réseau');
+                
+                const result = await response.json();
+                if (result.status === 'success') {
+                    completedLessons.clear();
+                    userCodeCache = {};
+
+                    result.data.forEach(progress => {
+                        if (progress.completed) {
+                            completedLessons.add(progress.lessonId);
+                        }
+                        if (progress.code) {
+                            userCodeCache[progress.lessonId] = progress.code;
+                        }
+                    });
+                    console.log("Progression chargée depuis le serveur.");
+                } else {
+                    console.error("Erreur lors du chargement de la progression:", result.message);
+                }
+            } else {
+                console.log("Mode hors-ligne ou URL de script non configurée. Utilisation du localStorage.");
+                // Fallback sur localStorage si le serveur n'est pas joignable
+                const saved = localStorage.getItem(`${currentUser}_cCourseProgress`);
+                if (saved) {
+                    completedLessons = new Set(JSON.parse(saved));
+                }
+            }
+
+            generateLessonsList();
+            updateProgress();
+        }
+
+        // Générer la liste des leçons
+        function generateLessonsList() {
+            const container = document.getElementById('lessonsList');
+            container.innerHTML = '';
+
+            Object.entries(courseData).forEach(([category, lessons]) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'lesson-category';
+
+                const isCollapsed = collapsedCategories.has(category);
+                
+                categoryDiv.innerHTML = `
+                    <div class="category-header ${isCollapsed ? 'collapsed' : ''}" onclick="toggleCategory('${category}')">
+                        <span>${category}</span>
+                        <span class="category-arrow">▼</span>
+                    </div>
+                    <div class="category-lessons" style="display: ${isCollapsed ? 'none' : 'block'}">
+                        ${lessons.map(lesson => {
+                            const isCompleted = completedLessons.has(lesson.id);
+                            
+                            return `
+                                <div class="lesson-item ${currentLesson?.id === lesson.id ? 'active' : ''} ${isCompleted ? 'completed' : ''}" 
+                                     onclick="selectLesson('${lesson.id}')">
+                                    <span>${lesson.title}</span>
+                                    <span class="lesson-status ${isCompleted ? 'status-completed' : 'status-progress'}">
+                                        ${isCompleted ? '✓' : '○'}
+                                    </span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        // Basculer l'affichage d'une catégorie
+        function toggleCategory(category) {
+            if (collapsedCategories.has(category)) {
+                collapsedCategories.delete(category);
+            } else {
+                collapsedCategories.add(category);
+            }
+            generateLessonsList();
+        }
+
+        // Sélectionner une leçon
+        function selectLesson(lessonId) {
+            // Trouver la leçon
+            let foundLesson = null;
+            Object.values(courseData).forEach(lessons => {
+                const lesson = lessons.find(l => l.id === lessonId);
+                if (lesson) foundLesson = lesson;
+            });
+
+            if (!foundLesson) return;
+
+            currentLesson = foundLesson;
+            
+            // Mettre à jour l'interface
+            document.getElementById('currentLessonTitle').textContent = foundLesson.title;
+            document.getElementById('theoryContent').innerHTML = foundLesson.theory;
+            document.getElementById('codeEditor').value = foundLesson.initialCode;
+            
+            // Charger le code depuis le cache
+            if (userCodeCache[lessonId]) {
+                document.getElementById('codeEditor').value = userCodeCache[lessonId];
+            }
+
+            clearTerminal();
+            generateLessonsList();
+        }
+
+        // Exécuter le code
+        async function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            
+            // Sauvegarder le code
+            if (currentLesson) {
+                userCodeCache[currentLesson.id] = code; // Mettre à jour le cache local
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors', // Important pour les requêtes simples vers Apps Script
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: currentUser,
+                            lessonId: currentLesson.id,
+                            code: code,
+                            completed: completedLessons.has(currentLesson.id)
+                        })
+                    });
+                    console.log("Code sauvegardé sur le serveur.");
+                } catch (error) { console.error("Erreur de sauvegarde du code:", error); }
+            }
+            
+            // Afficher la correction au lieu de simuler
+            if (currentLesson) {
+                clearTerminal();
+                addTerminalLine('💡 Points à retenir', 'info');
+                addHtmlToTerminal(currentLesson.takeaways || '<p>Aucun point clé pour cette leçon.</p>');
+                
+                addTerminalLine('\n✅ Correction de l\'exercice', 'success');
+                addCodeToTerminal(currentLesson.solution || '// Aucune solution fournie.');
+            } else {
+                showToast('Sélectionnez une leçon pour voir la correction.', 'error');
+            }
+        }
+        
+        function requireLogin() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = `login.html?course=cours c.html`;
+                return false;
+            }
+            return currentUser;
+        }
+
+        // Valider l'exercice
+        async function validateExercise() {
+            if (!currentLesson) {
+                showToast('Sélectionnez d\'abord une leçon', 'error');
+                return;
+            }
+
+            const currentUser = requireLogin();
+            if (!currentUser) return; // Arrête si l'utilisateur n'est pas connecté
+
+            const code = document.getElementById('codeEditor').value;
+
+            if (currentLesson.validation(code)) {
+                // Sauvegarde sur le serveur si l'URL est configurée
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: currentUser,
+                            lessonId: currentLesson.id,
+                            code: code,
+                            completed: true
+                        })
+                    });
+                } catch (error) { console.error("Erreur de validation sur le serveur:", error); }
+
+                completedLessons.add(currentLesson.id);
+                localStorage.setItem(`${currentUser}_cCourseProgress`, JSON.stringify([...completedLessons]));
+                
+                showToast('🎉 Exercice validé avec succès!', 'success');
+                addTerminalLine('✅ Exercice validé! Bravo!', 'success');
+                
+                updateProgress();
+                generateLessonsList();
+            } else {
+                showToast('❌ L\'exercice n\'est pas encore correct. Vérifiez votre code.', 'error');
+                addTerminalLine('❌ Exercice non validé. Vérifiez votre code.', 'error');
+            }
+        }
+
+        // Réinitialiser le code
+        function resetCode() {
+            if (currentLesson) {
+                document.getElementById('codeEditor').value = currentLesson.initialCode;
+                // Optionnel : sauvegarder aussi le reset sur le serveur
+                clearTerminal();
+            }
+        }
+
+        // Effacer le terminal
+        function clearTerminal() {
+            document.getElementById('terminalOutput').innerHTML = 
+                '<div class="output-line output-info">🖥️ Terminal effacé. Prêt.</div>';
+        }
+
+        // Ajouter une ligne au terminal
+        function addTerminalLine(text, type = 'info') {
+            const terminal = document.getElementById('terminalOutput');
+            const line = document.createElement('div');
+            line.className = `output-line output-${type}`;
+            line.textContent = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Ajouter du HTML au terminal
+        function addHtmlToTerminal(htmlContent) {
+            const terminal = document.getElementById('terminalOutput');
+            const container = document.createElement('div');
+            container.className = 'output-line output-html';
+            container.innerHTML = htmlContent;
+            terminal.appendChild(container);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Ajouter un bloc de code au terminal
+        function addCodeToTerminal(codeContent) {
+            const terminal = document.getElementById('terminalOutput');
+            const pre = document.createElement('pre');
+            const code = document.createElement('code');
+            code.textContent = codeContent;
+            pre.appendChild(code);
+            terminal.appendChild(pre);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Mettre à jour la progression
+        function updateProgress() {
+            const totalLessons = Object.values(courseData).reduce((sum, lessons) => sum + lessons.length, 0);
+            const completedCount = completedLessons.size;
+            const progressPercent = Math.round((completedCount / totalLessons) * 100);
+
+            document.getElementById('progressText').textContent = `${completedCount}/${totalLessons}`;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+        }
+
+        // Afficher une notification toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialiser l'application
+        init();
+    </script>
+    <script src="config.js"></script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99ef69be21792941',t:'MTc2MzIxNjY3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

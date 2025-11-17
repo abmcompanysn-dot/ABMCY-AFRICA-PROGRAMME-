@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projet Guidé : Portfolio</title>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            height: 100%;
+            overflow: hidden;
+        }
+        .app-container { display: flex; height: 100vh; background: #1e1e1e; }
+        .sidebar { width: 300px; background: #252526; border-right: 1px solid #3e3e42; display: flex; flex-direction: column; overflow-y: auto; }
+        .sidebar-header { padding: 20px; background: #2d2d30; border-bottom: 1px solid #3e3e42; }
+        .sidebar-title { color: #ffffff; font-size: 1.2rem; font-weight: 600; margin: 0 0 5px 0; }
+        .sidebar-subtitle { color: #cccccc; font-size: 0.9rem; margin: 0; }
+        .steps-list { flex: 1; padding: 10px 0; }
+        .step-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .step-item:hover { background: #2a2d2e; }
+        .step-item.active { background: #094771; border-left-color: #007acc; color: #ffffff; }
+        .step-item.completed { border-left-color: #4ec9b0; }
+        .step-status { font-size: 0.8rem; padding: 2px 6px; border-radius: 3px; }
+        .status-completed { background: #4ec9b0; color: #000; }
+        .status-progress { background: #dcdcaa; color: #000; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .content-header { padding: 15px 20px; background: #2d2d30; border-bottom: 1px solid #3e3e42; display: flex; justify-content: space-between; align-items: center; }
+        .step-title { color: #ffffff; font-size: 1.3rem; font-weight: 600; margin: 0; }
+        .content-body { flex: 1; display: flex; overflow: hidden; }
+        .instructions-panel { width: 50%; background: #1e1e1e; border-right: 1px solid #3e3e42; overflow-y: auto; padding: 20px; }
+        .instructions-content h2 { color: #4ec9b0; font-size: 1.4rem; margin-bottom: 15px; border-bottom: 2px solid #3e3e42; padding-bottom: 5px; }
+        .instructions-content h3 { color: #dcdcaa; font-size: 1.1rem; margin: 20px 0 10px 0; }
+        .instructions-content p, .instructions-content li { line-height: 1.6; margin-bottom: 15px; color: #cccccc; }
+        .code-example { background: #2d2d30; border: 1px solid #3e3e42; border-radius: 4px; padding: 15px; margin: 15px 0; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px; overflow-x: auto; }
+        .code-example pre { margin: 0; color: #d4d4d4; }
+        .highlight { background: #264f78; padding: 2px 4px; border-radius: 2px; }
+        .task-box { background: #2d2d30; border-left: 4px solid #007acc; padding: 15px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .task-title { color: #ffffff; font-weight: 600; margin-bottom: 10px; }
+        .task-description { color: #cccccc; margin-bottom: 10px; }
+        .code-and-preview-panel { width: 50%; display: flex; flex-direction: column; background: #1e1e1e; }
+        .code-editor-container { flex: 2; display: flex; flex-direction: column; }
+        .editor-header { padding: 0 15px; background: #2d2d30; border-bottom: 1px solid #3e3e42; display: flex; justify-content: space-between; align-items: center; }
+        .editor-tabs { display: flex; }
+        .tab-btn { background: none; border: none; color: #888; padding: 10px 15px; cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: #fff; border-bottom-color: #007acc; }
+        .editor-actions { display: flex; gap: 10px; }
+        .btn { padding: 6px 12px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all 0.2s; }
+        .btn-primary { background: #007acc; color: white; }
+        .btn-primary:hover { background: #005a9e; }
+        .btn-success { background: #4ec9b0; color: #000; }
+        .btn-success:hover { background: #3ba896; }
+        .code-editor { flex: 1; background: #1e1e1e; border: none; outline: none; padding: 15px; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 14px; color: #d4d4d4; resize: none; line-height: 1.5; }
+        .preview-container { flex: 1; background: #fff; border-top: 1px solid #3e3e42; display: flex; flex-direction: column; }
+        .preview-header { padding: 8px 15px; background: #2d2d30; border-bottom: 1px solid #3e3e42; }
+        .preview-title { color: #cccccc; font-size: 0.8rem; }
+        .preview-output { flex: 1; overflow: auto; }
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 4px; color: white; font-size: 0.9rem; z-index: 1000; transform: translateX(400px); transition: transform 0.3s ease; }
+        .toast.show { transform: translateX(0); }
+        .toast-success { background: #4ec9b0; color: #000; }
+        .toast-error { background: #f44747; }
+    </style>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="sidebar">
+    <div class="sidebar-header">
+     <h1 class="sidebar-title">Projet : Portfolio</h1>
+     <p class="sidebar-subtitle">Mettez tout en pratique !</p>
+    </div>
+    <div class="steps-list" id="stepsList"></div>
+   </div>
+   <div class="main-content">
+    <div class="content-header">
+     <h2 class="step-title" id="currentStepTitle"></h2>
+    </div>
+    <div class="content-body">
+     <div class="instructions-panel">
+      <div class="instructions-content" id="instructionsContent">
+       <h2>🚀 Construisez votre Portfolio Personnel</h2>
+       <p>Ce projet vous guidera dans la création d'un site portfolio simple en utilisant HTML, CSS et JavaScript. Sélectionnez la première étape pour commencer.</p>
+      </div>
+     </div>
+     <div class="code-and-preview-panel">
+      <div class="code-editor-container">
+       <div class="editor-header">
+        <div class="editor-tabs">
+         <button id="html-tab" class="tab-btn active" onclick="showEditor('html')">index.html</button>
+         <button id="css-tab" class="tab-btn" onclick="showEditor('css')">style.css</button>
+        </div>
+        <div class="editor-actions">
+         <button class="btn btn-primary" onclick="runCode()">Rafraîchir</button>
+         <button class="btn btn-success" onclick="validateStep()">Valider l'étape</button>
+        </div>
+       </div>
+       <textarea class="code-editor" id="htmlEditor"></textarea>
+       <textarea class="code-editor" id="cssEditor" style="display: none;"></textarea>
+      </div>
+      <div class="preview-container">
+       <div class="preview-header">
+        <span class="preview-title">Aperçu en direct</span>
+       </div>
+       <div class="preview-output" id="previewOutput"></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const projectData = [
+        {
+            id: "step1",
+            title: "1. Structure HTML",
+            instructions: `
+                <h2>Étape 1 : La structure de base</h2>
+                <p>Commençons par créer la structure sémantique de notre page de portfolio. Cela aidera les navigateurs et les moteurs de recherche à comprendre notre contenu.</p>
+                <div class="task-box">
+                    <div class="task-title">🎯 Votre mission :</div>
+                    <div class="task-description">
+                        Dans l'éditeur <code>index.html</code>, créez la structure suivante :
+                        <ul>
+                            <li>Un <code>&lt;header&gt;</code> pour le haut de la page.</li>
+                            <li>À l'intérieur du header, un <code>&lt;h1&gt;</code> avec votre nom.</li>
+                            <li>Une balise <code>&lt;main&gt;</code> pour le contenu principal.</li>
+                            <li>À l'intérieur de main, une <code>&lt;section&gt;</code> avec un ID <code>"projets"</code>.</li>
+                            <li>Dans cette section, un <code>&lt;h2&gt;</code> avec le texte "Mes Projets".</li>
+                            <li>Un <code>&lt;footer&gt;</code> pour le pied de page, avec un paragraphe contenant le copyright (ex: <code>&copy; 2024 Votre Nom</code>).</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            initialCode: {
+                html: `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Votre structure ici -->
+</body>
+</html>`,
+                css: `/* Le CSS viendra plus tard */`
+            },
+            validation: (code) => {
+                const html = code.html;
+                return html.includes('<header>') && html.includes('<h1>') && html.includes('<main>') && html.includes('<section id="projets"') && html.includes('<h2>Mes Projets') && html.includes('<footer>');
+            }
+        },
+        {
+            id: "step2",
+            title: "2. Style de base et couleurs",
+            instructions: `
+                <h2>Étape 2 : Un peu de style</h2>
+                <p>Une page sans CSS est un peu triste. Ajoutons des styles de base pour rendre notre portfolio plus agréable à regarder.</p>
+                <div class="task-box">
+                    <div class="task-title">🎯 Votre mission :</div>
+                    <div class="task-description">
+                        Dans l'éditeur <code>style.css</code>, ajoutez les règles suivantes :
+                        <ul>
+                            <li>Pour le <code>body</code> : une couleur de fond (<code>background-color</code>) de <code>#121212</code>, une couleur de texte (<code>color</code>) de <code>#e0e0e0</code>, et une police de caractères (<code>font-family</code>) de type <code>sans-serif</code>.</li>
+                            <li>Pour le <code>header</code> : un fond <code>#1e1e1e</code>, un <code>padding</code> de <code>20px</code>, et un texte centré (<code>text-align: center</code>).</li>
+                            <li>Pour le <code>h1</code> : une couleur <code>#00aaff</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            validation: (code) => {
+                const css = code.css;
+                return /body\s*\{[^{}]*background-color:/i.test(css) && /header\s*\{[^{}]*text-align:\s*center/i.test(css) && /h1\s*\{[^{}]*color:\s*#00aaff/i.test(css);
+            }
+        },
+        {
+            id: "step3",
+            title: "3. Ajouter des projets",
+            instructions: `
+                <h2>Étape 3 : Présenter vos projets</h2>
+                <p>Un portfolio sans projets, ce n'est pas un portfolio ! Ajoutons des cartes pour présenter vos réalisations.</p>
+                <div class="task-box">
+                    <div class="task-title">🎯 Votre mission :</div>
+                    <div class="task-description">
+                        <p>1. Dans <code>index.html</code>, à l'intérieur de la section <code>#projets</code>, ajoutez un <code>&lt;div&gt;</code> avec la classe <code>"projets-grille"</code>. À l'intérieur de ce div, ajoutez deux <code>&lt;article&gt;</code> avec la classe <code>"carte-projet"</code>. Chaque article doit contenir un <code>&lt;h3&gt;</code> (titre du projet) et un <code>&lt;p&gt;</code> (description).</p>
+                        <p>2. Dans <code>style.css</code>, stylisez la classe <code>.carte-projet</code> avec un fond <code>#1e1e1e</code>, une bordure <code>1px solid #333</code>, un <code>padding</code> de <code>15px</code> et un <code>border-radius</code> de <code>8px</code>.</p>
+                    </div>
+                </div>
+            `,
+            validation: (code) => {
+                return code.html.includes('class="projets-grille"') && (code.html.match(/class="carte-projet"/g) || []).length >= 2 && /\.carte-projet\s*\{[^{}]*border-radius:/i.test(code.css);
+            }
+        },
+        {
+            id: "step4",
+            title: "4. Mise en page avec Flexbox",
+            instructions: `
+                <h2>Étape 4 : Organiser avec Flexbox</h2>
+                <p>Nos cartes de projet sont les unes en dessous des autres. Utilisons Flexbox pour les afficher côte à côte.</p>
+                <div class="task-box">
+                    <div class="task-title">🎯 Votre mission :</div>
+                    <div class="task-description">
+                        Dans <code>style.css</code>, ciblez la classe <code>.projets-grille</code> et appliquez-lui les propriétés suivantes :
+                        <ul>
+                            <li><code>display: flex;</code></li>
+                            <li><code>gap: 20px;</code> (pour espacer les cartes)</li>
+                            <li><code>justify-content: center;</code> (pour centrer la grille)</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            validation: (code) => {
+                return /\.projets-grille\s*\{[^{}]*display:\s*flex/i.test(code.css) && /\.projets-grille\s*\{[^{}]*gap:/i.test(code.css);
+            }
+        },
+        {
+            id: "step5",
+            title: "5. Interactivité (Bonus)",
+            instructions: `
+                <h2>Étape 5 : Une touche d'interactivité</h2>
+                <p>Ajoutons un effet visuel simple pour rendre notre portfolio plus dynamique.</p>
+                <div class="task-box">
+                    <div class="task-title">🎯 Votre mission :</div>
+                    <div class="task-description">
+                        Dans <code>style.css</code>, faites en sorte que les cartes de projet (<code>.carte-projet</code>) se soulèvent légèrement au survol de la souris.
+                        <ul>
+                            <li>Ajoutez une <code>transition</code> à la classe <code>.carte-projet</code> (par exemple: <code>transition: transform 0.2s ease;</code>).</li>
+                            <li>Créez une nouvelle règle pour <code>.carte-projet:hover</code> et appliquez-lui une transformation : <code>transform: translateY(-5px);</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <h3>🎉 Bravo, vous avez terminé le projet !</h3>
+            `,
+            validation: (code) => {
+                return /\.carte-projet\s*\{[^{}]*transition:/i.test(code.css) && /\.carte-projet:hover\s*\{[^{}]*transform:/i.test(code.css);
+            }
+        }
+    ];
+
+    let currentStep = null;
+    let completedSteps = new Set();
+    let userCode = {};
+
+    function init() {
+        const savedProgress = localStorage.getItem('portfolioProjectProgress');
+        if (savedProgress) completedSteps = new Set(JSON.parse(savedProgress));
+
+        const savedCode = localStorage.getItem('portfolioProjectCode');
+        if (savedCode) userCode = JSON.parse(savedCode);
+
+        generateStepsList();
+        selectStep(projectData[0].id);
+    }
+
+    function generateStepsList() {
+        const container = document.getElementById('stepsList');
+        container.innerHTML = projectData.map(step => `
+            <div class="step-item ${currentStep?.id === step.id ? 'active' : ''} ${completedSteps.has(step.id) ? 'completed' : ''}" 
+                 onclick="selectStep('${step.id}')">
+                <span>${step.title}</span>
+                <span class="step-status ${completedSteps.has(step.id) ? 'status-completed' : 'status-progress'}">
+                    ${completedSteps.has(step.id) ? '✓' : '○'}
+                </span>
+            </div>
+        `).join('');
+    }
+
+    function selectStep(stepId) {
+        const step = projectData.find(s => s.id === stepId);
+        if (!step) return;
+
+        // Save current code before switching
+        if (currentStep) {
+            userCode[currentStep.id] = {
+                html: document.getElementById('htmlEditor').value,
+                css: document.getElementById('cssEditor').value
+            };
+            localStorage.setItem('portfolioProjectCode', JSON.stringify(userCode));
+        }
+
+        currentStep = step;
+
+        document.getElementById('currentStepTitle').textContent = step.title;
+        document.getElementById('instructionsContent').innerHTML = step.instructions;
+
+        // Load code for the new step
+        const codeForStep = userCode[step.id] || step.initialCode || (userCode[projectData[projectData.indexOf(step)-1]?.id]);
+        document.getElementById('htmlEditor').value = codeForStep?.html || '';
+        document.getElementById('cssEditor').value = codeForStep?.css || '';
+
+        generateStepsList();
+        runCode();
+    }
+
+    function showEditor(type) {
+        document.getElementById('htmlEditor').style.display = (type === 'html') ? 'block' : 'none';
+        document.getElementById('cssEditor').style.display = (type === 'css') ? 'block' : 'none';
+        document.getElementById('html-tab').classList.toggle('active', type === 'html');
+        document.getElementById('css-tab').classList.toggle('active', type === 'css');
+    }
+
+    function runCode() {
+        const htmlCode = document.getElementById('htmlEditor').value;
+        const cssCode = document.getElementById('cssEditor').value;
+
+        const preview = document.getElementById('previewOutput');
+        const iframe = document.createElement('iframe');
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.border = 'none';
+        preview.innerHTML = '';
+        preview.appendChild(iframe);
+
+        const iframeDoc = iframe.contentWindow.document;
+        iframeDoc.open();
+        // We inject the CSS inside a <style> tag in the head
+        const fullHtml = htmlCode.replace('</head>', `<style>${cssCode}</style></head>`);
+        iframeDoc.write(fullHtml);
+        iframeDoc.close();
+    }
+
+    function validateStep() {
+        if (!currentStep) return;
+
+        const code = {
+            html: document.getElementById('htmlEditor').value,
+            css: document.getElementById('cssEditor').value
+        };
+
+        if (currentStep.validation(code)) {
+            completedSteps.add(currentStep.id);
+            localStorage.setItem('portfolioProjectProgress', JSON.stringify([...completedSteps]));
+            showToast('🎉 Étape validée avec succès!', 'success');
+            generateStepsList();
+
+            // Auto-select next step
+            const currentIndex = projectData.findIndex(s => s.id === currentStep.id);
+            if (currentIndex < projectData.length - 1) {
+                selectStep(projectData[currentIndex + 1].id);
+            }
+        } else {
+            showToast('❌ L\'objectif de l\'étape n\'est pas encore atteint. Relisez les instructions.', 'error');
+        }
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast toast-${type} show`;
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+ </body>
+</html>
